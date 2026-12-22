@@ -80,6 +80,8 @@ export function createSky(canvas, layer = 'all') {
   const fogBands = [0.55, 0.78, 0.95].map((y, i) => ({ y, x: rand(0, 1), speed: 6 + i * 5 }));
 
   let sunA = 0;
+  let golden = false;
+  let goldA = 0;
   let starA = 0;
   let fogA = 0;
   let flash = 0;
@@ -137,6 +139,7 @@ export function createSky(canvas, layer = 'all') {
     const c = cfg();
     const ease = instant ? 1 : Math.min(1, dt * 1.2);
     sunA = lerp(sunA, isDay ? c.sun : 0, ease);
+    goldA = lerp(goldA, golden ? 1 : 0, ease);
     starA = lerp(starA, !isDay ? (c.sun ? 1 : c.clouds < 9 ? 0.25 : 0) : 0, ease);
     fogA = lerp(fogA, c.fog, ease);
 
@@ -276,12 +279,14 @@ export function createSky(canvas, layer = 'all') {
     }
 
     if (back && sunA > 0.01) {
+      // near sunrise/sunset the sun sinks toward the horizon and warms up
       const sx = w * 0.82;
-      const sy = Math.max(90, h * 0.16);
+      const sy = lerp(Math.max(90, h * 0.16), h * 0.6, goldA);
+      const mix = (a, b) => a.map((v, i) => Math.round(lerp(v, b[i], goldA))).join(',');
       const glow = ctx.createRadialGradient(sx, sy, 30, sx, sy, 320);
-      glow.addColorStop(0, `rgba(255,244,200,${0.75 * sunA})`);
-      glow.addColorStop(0.35, `rgba(255,226,150,${0.25 * sunA})`);
-      glow.addColorStop(1, 'rgba(255,226,150,0)');
+      glow.addColorStop(0, `rgba(${mix([255, 244, 200], [255, 190, 120])},${0.75 * sunA})`);
+      glow.addColorStop(0.35, `rgba(${mix([255, 226, 150], [255, 140, 80])},${0.25 * sunA})`);
+      glow.addColorStop(1, 'rgba(255,200,140,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(sx - 320, sy - 320, 640, 640);
       ctx.save();
@@ -297,7 +302,7 @@ export function createSky(canvas, layer = 'all') {
         ctx.fill();
       }
       ctx.restore();
-      ctx.fillStyle = `rgba(255,248,222,${sunA})`;
+      ctx.fillStyle = `rgba(${mix([255, 248, 222], [255, 196, 120])},${sunA})`;
       ctx.beginPath();
       ctx.arc(sx, sy, 46, 0, Math.PI * 2);
       ctx.fill();
@@ -390,9 +395,10 @@ export function createSky(canvas, layer = 'all') {
 
   return {
     set(next) {
-      const changed = next.kind !== kind || next.isDay !== isDay;
+      const changed = next.kind !== kind || next.isDay !== isDay || !!next.golden !== golden;
       kind = next.kind;
       isDay = next.isDay;
+      golden = !!next.golden;
       const toggled = next.animate !== animate;
       if (toggled) {
         animate = next.animate;
@@ -417,6 +423,13 @@ export function createSky(canvas, layer = 'all') {
     },
   };
 }
+
+// sunrise / sunset skies, used for clear-ish weather near the sun times
+export const GOLDEN = {
+  clear: ['#3d5a99', '#f7a46b'],
+  partly: ['#4b5f94', '#ee9f74'],
+  cloudy: ['#6a6f86', '#c7a08c'],
+};
 
 export const PALETTE = {
   clear: { day: ['#2a78d4', '#8fc8f3'], night: ['#08122b', '#1f3260'] },

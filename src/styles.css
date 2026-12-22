@@ -522,3 +522,16 @@ section {
 .ui-grow { transform-box: fill-box; transform-origin: bottom; animation: ui-grow 4s ease-out infinite; }
 @keyframes ui-grow { 0% { transform: scaleY(0.2); } 30%, 100% { transform: scaleY(1); } }
 .night .screen-ui { filter: brightness(0.92); }
+
+/* wall clock */
+.room .clock-rim { fill: var(--frame); }
+.room .clock-face { fill: #fdfbf6; }
+.night .room .clock-face { fill: #c9c4b8; }
+.room .clock-tick, .room .clock-hand, .room .clock-pin { fill: #2b2f36; }
+.room .clock-sec { fill: #e0663f; transform-box: fill-box; transform-origin: 50% 84.615%; animation: clock-sec 60s linear infinite; }
+@keyframes clock-sec { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.room .clock-wall { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15)); }
+
+/* sunrise / sunset: warm light on the wall */
+.scene.golden .room .wall { fill: color-mix(in srgb, var(--wall) 82%, #ff9a52); }
+.scene.golden .skyline .far { fill: color-mix(in srgb, var(--far) 70%, #b0607a); }

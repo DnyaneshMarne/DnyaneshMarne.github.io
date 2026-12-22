@@ -13,7 +13,7 @@ import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 
 import Scene from './Scene';
 import { profile, places, jobs, education, projects, skills } from './data';
-import { fetchAllWeather, KINDS, KIND_LABEL } from './weather';
+import { fetchAllWeather, KINDS, KIND_LABEL, localMinutes, isGoldenHour } from './weather';
 
 const prefersDark = () => {
   const saved = localStorage.getItem('theme');
@@ -105,7 +105,13 @@ export default function App() {
   // motion follows the visitor's system setting; ?sky= / ?time= / ?motion= remain as hidden demo overrides
   const [animate] = useState(() => (params.has('motion') ? params.get('motion') !== '0' : !prefersStill()));
   const [sky] = useState(() => SKY_OPTIONS.find((o) => o.value === params.get('sky')) || SKY_OPTIONS[0]);
-  const [time] = useState(() => (['day', 'night'].includes(params.get('time')) ? params.get('time') : 'live'));
+  const [time] = useState(() => (['day', 'night', 'golden'].includes(params.get('time')) ? params.get('time') : 'live'));
+  // re-render every 20s so the wall clock and golden hour stay current
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 20000);
+    return () => clearInterval(id);
+  }, []);
   const weather = useWeather();
   const activeId = useActiveJob();
 
@@ -142,7 +148,11 @@ export default function App() {
   const w = weather[job.place];
   const live = w?.status === 'ok' ? w.data : null;
   const kind = sky.value === 'live' ? live?.kind ?? 'partly' : sky.value;
-  const isDay = time === 'live' ? live?.isDay ?? guessIsDay(places[job.place]) : time === 'day';
+  const isDay = time === 'live' ? live?.isDay ?? guessIsDay(places[job.place]) : time !== 'night';
+  const golden = time === 'golden' || (time === 'live' && isGoldenHour(live));
+  const localMin = live
+    ? localMinutes(live.utcOffset)
+    : (new Date().getUTCHours() * 60 + new Date().getUTCMinutes() + places[job.place].lon * 4 + 2880) % 1440;
 
   return (
     <>
@@ -167,6 +177,8 @@ export default function App() {
             <Scene
               kind={kind}
               isDay={isDay}
+              golden={golden}
+              localMin={localMin}
               skyline={places[job.place].skyline}
               screen={job.screen}
               animate={animate}

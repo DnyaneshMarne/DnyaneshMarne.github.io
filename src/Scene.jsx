@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createSky, PALETTE } from './skyEngine';
+import { createSky, PALETTE, GOLDEN } from './skyEngine';
 import Skyline from './Skyline';
 import Screen from './Screen';
 
@@ -12,7 +12,7 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   dur: 2.5 + ((i * 7) % 20) / 10,
 }));
 
-export default function Scene({ kind, isDay, skyline, screen = 'console', animate: wantMotion, label }) {
+export default function Scene({ kind, isDay, golden = false, localMin = null, skyline, screen = 'console', animate: wantMotion, label }) {
   const rootRef = useRef(null);
   const [onScreen, setOnScreen] = useState(true);
   // stop drawing when the scene is scrolled out of view
@@ -29,7 +29,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'console', animat
   useEffect(() => {
     skies.current = [createSky(backRef.current, 'back'), createSky(frontRef.current, 'front')];
     skies.current.forEach((s) => {
-      s.set({ kind, isDay, animate });
+      s.set({ kind, isDay, golden, animate });
       s.start();
     });
     return () => skies.current.forEach((s) => s.destroy());
@@ -37,10 +37,14 @@ export default function Scene({ kind, isDay, skyline, screen = 'console', animat
   }, []);
 
   useEffect(() => {
-    skies.current.forEach((s) => s.set({ kind, isDay, animate }));
-  }, [kind, isDay, animate]);
+    skies.current.forEach((s) => s.set({ kind, isDay, golden, animate }));
+  }, [kind, isDay, golden, animate]);
 
-  const [top, bottom] = (PALETTE[kind] || PALETTE.clear)[isDay ? 'day' : 'night'];
+  const [top, bottom] = golden && GOLDEN[kind] ? GOLDEN[kind] : (PALETTE[kind] || PALETTE.clear)[isDay ? 'day' : 'night'];
+  const mins = localMin ?? 0;
+  const hourDeg = ((mins / 60) % 12) * 30;
+  const minDeg = (mins % 60) * 6;
+  const secDelay = -((mins * 60) % 60);
   const wet = kind === 'rain' || kind === 'drizzle' || kind === 'thunder';
 
   return (
@@ -48,7 +52,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'console', animat
       ref={rootRef}
       role="img"
       aria-label={label}
-      className={`scene ${isDay ? 'day' : 'night'} sky-${kind} ${animate ? '' : 'paused'}`}
+      className={`scene ${isDay ? 'day' : 'night'} sky-${kind} ${golden ? 'golden' : ''} ${animate ? '' : 'paused'}`}
       style={{ '--sky-top': top, '--sky-bottom': bottom }}
     >
       <div className="window-view">
@@ -81,6 +85,23 @@ export default function Scene({ kind, isDay, skyline, screen = 'console', animat
         {/* wall with window opening */}
         <path className="wall" fillRule="evenodd" d="M0 0H800V600H0Z M150 60V390H650V60Z" />
         <rect className="floor" x="0" y="520" width="800" height="80" />
+
+        {/* wall clock showing the city's local time */}
+        {localMin != null && (
+          <g className="clock-wall" transform="translate(72 170)">
+            <circle className="clock-rim" r="31" />
+            <circle className="clock-face" r="27" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <rect key={i} className="clock-tick" x="-1" y="-24" width="2" height={i % 3 ? 4 : 7} transform={`rotate(${i * 30})`} />
+            ))}
+            <rect className="clock-hand" x="-1.8" y="-14" width="3.6" height="17" rx="1.8" transform={`rotate(${hourDeg})`} />
+            <rect className="clock-hand" x="-1.2" y="-21" width="2.4" height="24" rx="1.2" transform={`rotate(${minDeg})`} />
+            <g transform="rotate(0)">
+              <rect className="clock-sec" x="-0.5" y="-22" width="1" height="26" style={{ animationDelay: `${secDelay}s` }} />
+            </g>
+            <circle className="clock-pin" r="2.4" />
+          </g>
+        )}
 
         {/* frame */}
         <rect className="frame-line" x="143" y="53" width="514" height="344" rx="3" fill="none" strokeWidth="14" />

@@ -126,6 +126,12 @@ export const education = [
 
 export const projects = [
   {
+    name: 'This website',
+    stack: 'React, Cloudscape, Canvas, SVG, Open-Meteo',
+    text: 'A window onto the live weather, local time and landmarks of every city I have worked in, with a monitor that shows what I worked on there.',
+    link: 'https://github.com/DnyaneshMarne/DnyaneshMarne.github.io',
+  },
+  {
     name: 'Deep Learning',
     stack: 'CNN, LSTM, DCGAN, WGAN',
     text: 'Image classifiers, video captioning, and GANs that generate synthetic photos.',

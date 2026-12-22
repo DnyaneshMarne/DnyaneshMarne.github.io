@@ -34,13 +34,35 @@ const parse = (d) => ({
   isDay: d.current.is_day === 1,
   wind: d.current.wind_speed_10m,
   utcOffset: d.utc_offset_seconds,
+  // local minutes after midnight
+  sunrise: toMinutes(d.daily?.sunrise?.[0]),
+  sunset: toMinutes(d.daily?.sunset?.[0]),
 });
+
+function toMinutes(iso) {
+  if (!iso) return null;
+  const [h, m] = iso.slice(11, 16).split(':').map(Number);
+  return h * 60 + m;
+}
+
+// minutes after midnight in a place, from its UTC offset
+export function localMinutes(utcOffsetSeconds) {
+  const d = new Date(Date.now() + utcOffsetSeconds * 1000);
+  return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+}
+
+// within 50 minutes of sunrise or sunset
+export function isGoldenHour(w) {
+  if (!w || w.sunrise == null) return false;
+  const now = localMinutes(w.utcOffset);
+  return Math.abs(now - w.sunrise) < 50 || Math.abs(now - w.sunset) < 50;
+}
 
 // One request for every place; cached for 10 minutes per browser session.
 // Takes { key: {lat, lon} } and resolves to { key: weather }.
 export async function fetchAllWeather(placeMap) {
   const keys = Object.keys(placeMap);
-  const cacheKey = `wx:${keys.join(',')}`;
+  const cacheKey = `wx2:${keys.join(',')}`;
   try {
     const hit = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
     if (hit && Date.now() - hit.t < TTL) return hit.data;
@@ -51,7 +73,7 @@ export async function fetchAllWeather(placeMap) {
   const lon = keys.map((k) => placeMap[k].lon).join(',');
   const r = await fetch(
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-      '&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto'
+      '&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=sunrise,sunset&forecast_days=1&timezone=auto'
   );
   if (!r.ok) throw new Error(`Weather request failed: ${r.status}`);
   const json = await r.json();
