@@ -9,12 +9,11 @@ import Badge from '@cloudscape-design/components/badge';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Link from '@cloudscape-design/components/link';
 import Button from '@cloudscape-design/components/button';
-import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 
 import Scene from './Scene';
 import { profile, places, jobs, education, projects, skills } from './data';
-import { fetchAllWeather, KINDS, KIND_LABEL, toF, localTime } from './weather';
+import { fetchAllWeather, KINDS, KIND_LABEL } from './weather';
 
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,33 +45,12 @@ function useActiveJob() {
   return active;
 }
 
-function WeatherLine({ placeKey, w }) {
-  const place = places[placeKey];
-  if (!w) return <StatusIndicator type="loading">Checking the weather in {place.name}</StatusIndicator>;
-  if (w.status === 'error') return <StatusIndicator type="warning">Weather for {place.name} is unavailable</StatusIndicator>;
-  const d = w.data;
-  return (
-    <span>
-      <strong>{place.name}</strong> · {d.tempC}°C / {toF(d.tempC)}°F · {KIND_LABEL[d.kind]} · {localTime(d.utcOffset)} local
-    </span>
-  );
-}
-
-function WeatherBadge({ w }) {
-  if (!w || w.status !== 'ok') return null;
-  return (
-    <Badge color="grey">
-      {w.data.tempC}°C · {KIND_LABEL[w.data.kind]}
-    </Badge>
-  );
-}
-
-function JobCard({ job, w, active }) {
+function JobCard({ job, active }) {
   return (
     <div className={`job ${active ? 'active' : ''}`}>
       <Container
         header={
-          <Header variant="h2" description={job.team} actions={<WeatherBadge w={w} />}>
+          <Header variant="h2" description={job.team}>
             {job.company}
           </Header>
         }
@@ -165,7 +143,9 @@ export default function App() {
           <div className="stage-scene">
             <Scene kind={kind} isDay={isDay} skyline={places[job.place].skyline} screen={job.screen} animate={animate} />
             <div className="scene-caption">
-              <WeatherLine placeKey={job.place} w={w} />
+              <Box variant="small" color="text-body-secondary">
+                {places[job.place].name}
+              </Box>
             </div>
           </div>
 
@@ -185,9 +165,6 @@ export default function App() {
                   </Box>
                 ))}
               </SpaceBetween>
-              <Box margin={{ top: 'l' }} color="text-body-secondary">
-                Outside my window right now: <WeatherLine placeKey={jobs[0].place} w={weather[jobs[0].place]} />
-              </Box>
               <Box margin={{ top: 'l' }}>
                 <SpaceBetween direction="horizontal" size="s">
                   <Button variant="primary" href="#experience-list" iconName="angle-down">
@@ -204,12 +181,12 @@ export default function App() {
 
             <div id="experience-list">
               <SpaceBetween size="xl">
-                <Header variant="h1" description="Scroll through each job: the view outside the window changes to that city's live weather.">
+                <Header variant="h1" description="Scroll through each job to look out over the city where it happened.">
                   Experience
                 </Header>
                 {jobs.map((j) => (
                   <div key={j.id} data-job={j.id} id={`job-${j.id}`} className="job-anchor">
-                    <JobCard job={j} w={weather[j.place]} active={j.id === activeId} />
+                    <JobCard job={j} active={j.id === activeId} />
                   </div>
                 ))}
                 <div id="education" className="job-anchor">
@@ -220,7 +197,7 @@ export default function App() {
                     <div className={`job ${activeId === `edu-${i}` ? 'active' : ''}`}>
                       <Container
                         header={
-                          <Header variant="h2" description={e.degree} actions={<WeatherBadge w={weather[e.place]} />}>
+                          <Header variant="h2" description={e.degree}>
                             {e.school}
                           </Header>
                         }
