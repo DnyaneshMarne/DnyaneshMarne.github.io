@@ -15,7 +15,16 @@ import Scene from './Scene';
 import { profile, places, jobs, education, projects, skills } from './data';
 import { fetchAllWeather, KINDS, KIND_LABEL } from './weather';
 
-const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const prefersDark = () => {
+  const saved = localStorage.getItem('theme');
+  return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+};
+
+// Rough local daytime from longitude, used until (or if) live weather arrives.
+const guessIsDay = ({ lon }) => {
+  const h = (new Date().getUTCHours() + new Date().getUTCMinutes() / 60 + lon / 15 + 48) % 24;
+  return h >= 7 && h < 18;
+};
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function useWeather() {
@@ -100,7 +109,14 @@ export default function App() {
   const weather = useWeather();
   const activeId = useActiveJob();
 
-  useEffect(() => applyMode(dark ? Mode.Dark : Mode.Light), [dark]);
+  useEffect(() => {
+    applyMode(dark ? Mode.Dark : Mode.Light);
+  }, [dark]);
+  const toggleDark = () =>
+    setDark((d) => {
+      localStorage.setItem('theme', d ? 'light' : 'dark');
+      return !d;
+    });
 
   // keep the sticky scene just under the nav, whatever height the nav has
   useEffect(() => {
@@ -112,7 +128,13 @@ export default function App() {
 
   // content renders after load, so honour #job-… links ourselves
   useEffect(() => {
-    const el = window.location.hash && document.querySelector(window.location.hash);
+    let id = '';
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch (e) {
+      return;
+    }
+    const el = id && document.getElementById(id);
     if (el) el.scrollIntoView();
   }, []);
 
@@ -120,7 +142,7 @@ export default function App() {
   const w = weather[job.place];
   const live = w?.status === 'ok' ? w.data : null;
   const kind = sky.value === 'live' ? live?.kind ?? 'partly' : sky.value;
-  const isDay = time === 'live' ? live?.isDay ?? true : time === 'day';
+  const isDay = time === 'live' ? live?.isDay ?? guessIsDay(places[job.place]) : time === 'day';
 
   return (
     <>
@@ -131,9 +153,10 @@ export default function App() {
             { type: 'button', text: 'Experience', href: '#experience' },
             { type: 'button', text: 'Education', href: '#education' },
             { type: 'button', text: 'Projects', href: '#projects' },
+            { type: 'button', text: 'Contact', href: '#contact' },
             { type: 'button', text: 'GitHub', href: profile.github, external: true },
             { type: 'button', text: 'LinkedIn', href: profile.linkedin, external: true },
-            { type: 'button', text: dark ? 'Light mode' : 'Dark mode', onClick: () => setDark((d) => !d) },
+            { type: 'button', text: dark ? 'Light mode' : 'Dark mode', onClick: toggleDark },
           ]}
         />
       </div>
@@ -141,7 +164,14 @@ export default function App() {
       <main className="page">
         <section className="stage" id="experience">
           <div className="stage-scene">
-            <Scene kind={kind} isDay={isDay} skyline={places[job.place].skyline} screen={job.screen} animate={animate} />
+            <Scene
+              kind={kind}
+              isDay={isDay}
+              skyline={places[job.place].skyline}
+              screen={job.screen}
+              animate={animate}
+              label={`Illustration: someone coding at a desk, looking out of a window over ${places[job.place].name}`}
+            />
             <div className="scene-caption">
               <Box variant="small" color="text-body-secondary">
                 {places[job.place].name}
@@ -238,6 +268,29 @@ export default function App() {
         <section className="band" id="skills">
           <Container header={<Header variant="h1">Skills</Header>}>
             <KeyValuePairs columns={2} items={skills.map((s) => ({ label: s.label, value: s.value }))} />
+          </Container>
+        </section>
+
+        <section className="band" id="contact">
+          <Container header={<Header variant="h1">Get in touch</Header>}>
+            <SpaceBetween size="m">
+              <Box variant="p" fontSize="heading-s">
+                Happy to talk about design systems, front-end engineering, or anything you saw here.
+              </Box>
+              <SpaceBetween direction="horizontal" size="s">
+                <Button variant="primary" href={profile.linkedin} target="_blank" iconName="external" iconAlign="right">
+                  Message me on LinkedIn
+                </Button>
+                <Button href={profile.github} target="_blank" iconName="external" iconAlign="right">
+                  GitHub
+                </Button>
+                {profile.email && (
+                  <Button href={`mailto:${profile.email}`} iconName="envelope">
+                    Email
+                  </Button>
+                )}
+              </SpaceBetween>
+            </SpaceBetween>
           </Container>
         </section>
 

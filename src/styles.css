@@ -459,3 +459,42 @@ section {
 .sky-cloudy .skyline .snow {
   opacity: 0.55;
 }
+
+/* back-view person details */
+.room .hoodie-light { fill: color-mix(in srgb, var(--hoodie) 75%, #ffffff); opacity: 0.35; }
+.room .hood-inner { fill: color-mix(in srgb, var(--hoodie-dark) 70%, #000000); }
+.room .seam { stroke: var(--hoodie-dark); }
+.room .hair-light { stroke: color-mix(in srgb, var(--hair) 70%, #ffffff); opacity: 0.5; }
+.room .hair-strand { stroke: color-mix(in srgb, var(--hair) 60%, #000000); opacity: 0.6; }
+.room .mouse { fill: var(--monitor); }
+.room .chair-light { fill: color-mix(in srgb, var(--chair) 80%, #ffffff); opacity: 0.4; }
+.hand-mouse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mouse 5s ease-in-out infinite;
+}
+@keyframes mouse {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(2px, -1px); }
+  45% { transform: translate(-1px, 1px); }
+  70% { transform: translate(1px, 0); }
+}
+
+/* screen light catching the edge of the head and shoulders */
+.room .head .hair {
+  stroke: rgba(170, 205, 255, 0.55);
+  stroke-width: 1.6;
+  paint-order: stroke;
+}
+.room .head .phones,
+.room .head .phones-band {
+  filter: drop-shadow(0 0 1.5px rgba(170, 205, 255, 0.6));
+}
+.room .torso {
+  stroke: rgba(170, 205, 255, 0.35);
+  stroke-width: 1.4;
+}
+.room .head .hair-strand,
+.room .head .hair-light {
+  stroke-width: 1.5;
+}

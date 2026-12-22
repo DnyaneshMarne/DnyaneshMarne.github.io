@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createSky, PALETTE } from './skyEngine';
 import Skyline from './Skyline';
 
@@ -23,11 +23,11 @@ function codeLines(seed) {
   let indent = 0;
   for (let i = 0; i < 12; i++) {
     const segs = [];
-    let x = 436 + indent * 9;
+    let x = 316 + indent * 9;
     const n = 1 + Math.floor(r() * 3);
     for (let j = 0; j < n; j++) {
       const w = 10 + r() * 34;
-      if (x + w > 588) break;
+      if (x + w > 486) break;
       segs.push({ x, w, c: Math.floor(r() * 5) });
       x += w + 4;
     }
@@ -43,7 +43,16 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   dur: 2.5 + ((i * 7) % 20) / 10,
 }));
 
-export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate }) {
+export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: wantMotion, label }) {
+  const rootRef = useRef(null);
+  const [onScreen, setOnScreen] = useState(true);
+  // stop drawing when the scene is scrolled out of view
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(rootRef.current);
+    return () => io.disconnect();
+  }, []);
+  const animate = wantMotion && onScreen;
   const backRef = useRef(null);
   const frontRef = useRef(null);
   const skies = useRef([]);
@@ -69,6 +78,9 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate })
 
   return (
     <div
+      ref={rootRef}
+      role="img"
+      aria-label={label}
       className={`scene ${isDay ? 'day' : 'night'} sky-${kind} ${animate ? '' : 'paused'}`}
       style={{ '--sky-top': top, '--sky-bottom': bottom }}
     >
@@ -86,7 +98,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate })
 
       <svg className="room" viewBox="0 0 800 600" aria-hidden="true">
         <defs>
-          <radialGradient id="screenGlow" cx="510" cy="400" r="240" gradientUnits="userSpaceOnUse">
+          <radialGradient id="screenGlow" cx="400" cy="400" r="260" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="#7fb4ff" stopOpacity="0.35" />
             <stop offset="1" stopColor="#7fb4ff" stopOpacity="0" />
           </radialGradient>
@@ -95,7 +107,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate })
             <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
           </radialGradient>
           <clipPath id="screenClip">
-            <rect x="428" y="352" width="164" height="88" rx="2" />
+            <rect x="306" y="336" width="188" height="106" rx="2" />
           </clipPath>
         </defs>
 
@@ -135,35 +147,8 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate })
         <rect className="desk-front" x="130" y="491" width="12" height="109" />
         <rect className="desk-front" x="658" y="491" width="12" height="109" />
 
-        {/* monitor */}
-        <rect className="monitor" x="505" y="446" width="10" height="24" />
-        <rect className="monitor" x="482" y="466" width="56" height="5" rx="2" />
-        <rect className="monitor" x="420" y="344" width="180" height="104" rx="5" />
-        <rect className={`screen screen-${screen}`} x="428" y="352" width="164" height="88" rx="2" />
-        <g clipPath="url(#screenClip)">
-          <g className="code-scroll">
-            {[0, 1].map((rep) =>
-              lines.map((segs, i) =>
-                segs.map((sg, j) => (
-                  <rect
-                    key={`${rep}-${i}-${j}`}
-                    x={sg.x}
-                    y={358 + (rep * 12 + i) * 8}
-                    width={sg.w}
-                    height={3.5}
-                    rx={1.75}
-                    fill={colors[sg.c]}
-                  />
-                ))
-              )
-            )}
-          </g>
-          <rect className="cursor" x="436" y="428" width="5" height="6" fill={colors[0]} />
-        </g>
-        <rect className="keyboard" x="392" y="463" width="92" height="6" rx="2" />
-
         {/* mug */}
-        <g transform="translate(166 438)">
+        <g transform="translate(196 438)">
           <path className="steam" d="M8 -6 C2 -16 14 -22 8 -34" fill="none" strokeWidth="2.5" />
           <path className="steam s2" d="M16 -6 C10 -16 22 -22 16 -34" fill="none" strokeWidth="2.5" />
           <rect className="mug" x="0" y="0" width="26" height="32" rx="4" />
@@ -178,30 +163,65 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate })
         </g>
         <path className="night-only lamp-cone" d="M634 400 L590 470 L676 470Z" />
 
-        {/* person, seen from behind, facing the window and the screen */}
-        <g className="person">
-          <path className="torso hoodie" d="M250 600 C248 520 256 464 282 446 C298 438 362 438 378 446 C404 464 412 520 410 600Z" />
-          <path className="hoodie-dark" d="M298 444 C298 476 362 476 362 444 C352 434 308 434 298 444Z" />
-          <rect className="skin-dark" x="318" y="410" width="24" height="32" rx="6" />
-          {/* left elbow (right arm reaches the keyboard) */}
-          <path className="hoodie-dark" d="M284 448 C266 458 258 476 258 496 L272 498 C274 480 280 468 292 462Z" />
-          <g transform="rotate(7 330 420)">
-            <g className="head">
-              <ellipse className="hair" cx="330" cy="384" rx="27" ry="30" />
-              <path className="skin" d="M352 376 C362 390 360 404 350 412 C355 400 355 388 352 376Z" />
-              <path className="hair" d="M306 404 C314 416 346 416 354 404 C346 420 314 420 306 404Z" />
-              <path className="phones-band" d="M302 386 C300 346 360 346 358 386" fill="none" strokeWidth="6" />
-              <ellipse className="phones" cx="302" cy="392" rx="7" ry="11" />
-              <ellipse className="phones" cx="358" cy="392" rx="7" ry="11" />
-            </g>
+        {/* monitor, centred in front of the person */}
+        <rect className="monitor" x="394" y="446" width="12" height="24" />
+        <rect className="monitor" x="368" y="465" width="64" height="6" rx="2" />
+        <rect className="monitor" x="298" y="328" width="204" height="122" rx="6" />
+        <rect className={`screen screen-${screen}`} x="306" y="336" width="188" height="106" rx="2" />
+        <g clipPath="url(#screenClip)">
+          <g className="code-scroll">
+            {[0, 1].map((rep) =>
+              lines.map((segs, i) =>
+                segs.map((sg, j) => (
+                  <rect
+                    key={`${rep}-${i}-${j}`}
+                    x={sg.x}
+                    y={344 + (rep * 12 + i) * 8}
+                    width={sg.w}
+                    height={3.5}
+                    rx={1.75}
+                    fill={colors[sg.c]}
+                  />
+                ))
+              )
+            )}
           </g>
-          <path className="hoodie-dark" d="M376 448 C398 454 410 472 414 492 L398 496 C394 480 386 468 372 462Z" />
-          <path className="hoodie" d="M398 494 L436 464 L446 471 L410 498Z" />
-          <ellipse className="skin-dark hand-b" cx="424" cy="465" rx="6.5" ry="4" />
-          <ellipse className="skin hand-a" cx="446" cy="467" rx="7" ry="4.2" />
+          <rect className="cursor" x="316" y="430" width="5" height="6" fill={colors[0]} />
+        </g>
+        <ellipse className="mouse" cx="506" cy="468" rx="9" ry="4.5" />
+
+        {/* person, seen from behind, facing the screen and the window */}
+        <g className="person">
+          {/* elbows out to the sides */}
+          <path className="hoodie-dark" d="M352 462 C326 474 314 500 316 528 L334 530 C334 508 340 490 358 478Z" />
+          <path className="hoodie-dark" d="M448 462 C474 474 486 500 484 526 L466 528 C466 508 460 490 442 478Z" />
+          {/* right forearm reaching for the mouse */}
+          <path className="hoodie" d="M466 524 L496 470 L509 476 L482 530Z" />
+          <ellipse className="skin hand-mouse" cx="505" cy="467" rx="7.5" ry="4.5" />
+
+          <path className="torso hoodie" d="M318 600 C314 530 322 480 350 462 C366 452 434 452 450 462 C478 480 486 530 482 600Z" />
+          <path className="hoodie-light" d="M350 462 C330 478 322 520 322 600 H334 C334 530 338 492 356 470Z" />
+          <path className="seam" d="M400 492 V600" fill="none" strokeWidth="1.5" />
+          {/* hood lying on the back */}
+          <path className="hoodie-dark" d="M364 458 C362 498 438 498 436 458 C426 446 374 446 364 458Z" />
+          <path className="hood-inner" d="M374 460 C374 484 426 484 426 460 C418 454 382 454 374 460Z" />
+
+          <rect className="skin-dark" x="387" y="418" width="26" height="40" rx="8" />
+          <g className="head">
+            <ellipse className="skin" cx="371" cy="404" rx="5" ry="8" />
+            <ellipse className="skin" cx="429" cy="404" rx="5" ry="8" />
+            <path className="hair" d="M371 400 C369 364 384 362 400 362 C416 362 431 364 429 400 C430 414 422 426 412 430 C404 426 396 426 388 430 C378 426 370 414 371 400Z" />
+            <path className="hair-light" d="M382 372 C390 366 404 365 414 369" fill="none" strokeWidth="3" />
+            <path className="hair-strand" d="M392 380 C390 394 392 408 396 420 M406 382 C408 396 407 410 404 422" fill="none" strokeWidth="1.5" />
+            <path className="phones-band" d="M368 398 C366 354 434 354 432 398" fill="none" strokeWidth="6" />
+            <ellipse className="phones" cx="368" cy="402" rx="8" ry="12" />
+            <ellipse className="phones" cx="432" cy="402" rx="8" ry="12" />
+          </g>
+
           {/* office chair back */}
-          <rect className="chair" x="262" y="500" width="136" height="92" rx="20" />
-          <rect className="chair" x="324" y="590" width="12" height="10" />
+          <rect className="chair" x="328" y="504" width="144" height="88" rx="22" />
+          <rect className="chair-light" x="340" y="512" width="120" height="6" rx="3" />
+          <rect className="chair" x="394" y="590" width="12" height="10" />
         </g>
       </svg>
     </div>
