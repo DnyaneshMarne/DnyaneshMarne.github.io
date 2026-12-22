@@ -159,6 +159,12 @@ export default function App() {
       <div className="top-nav">
         <TopNavigation
           identity={{ href: '#', title: profile.name }}
+          i18nStrings={{
+            overflowMenuTriggerText: 'Menu',
+            overflowMenuTitleText: 'Menu',
+            overflowMenuBackIconAriaLabel: 'Back',
+            overflowMenuDismissIconAriaLabel: 'Close menu',
+          }}
           utilities={[
             { type: 'button', text: 'Experience', href: '#experience' },
             { type: 'button', text: 'Education', href: '#education' },

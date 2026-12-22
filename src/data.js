@@ -17,8 +17,8 @@ export const profile = {
 export const places = {
   // skyline: which window view to draw (see src/Skyline.jsx)
   eastPaloAlto: { name: 'East Palo Alto, CA', lat: 37.4688, lon: -122.1411, skyline: 'bay' },
-  seattle: { name: 'Seattle, WA', lat: 47.6062, lon: -122.3321, skyline: 'seattle' }, // assumed for Prime Video
-  newYork: { name: 'New York, NY', lat: 40.7128, lon: -74.006, skyline: 'nyc' }, // assumed for Barclays
+  seattle: { name: 'Seattle, WA', lat: 47.6062, lon: -122.3321, skyline: 'seattle' },
+  newYork: { name: 'New York, NY', lat: 40.7128, lon: -74.006, skyline: 'nyc' },
   greenville: { name: 'Greenville, SC', lat: 34.8526, lon: -82.394, skyline: 'greenville' },
   clemson: { name: 'Clemson, SC', lat: 34.6834, lon: -82.8374, skyline: 'clemson' },
   pune: { name: 'Pune, India', lat: 18.5204, lon: 73.8567, skyline: 'pune' },

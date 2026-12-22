@@ -101,7 +101,8 @@ section {
     top: var(--nav-h, 56px);
     z-index: 5;
     background: var(--page-bg);
-    padding: 12px 0 8px;
+    margin: 0 -24px;
+    padding: 12px 24px 8px;
     box-shadow: 0 8px 12px -10px rgba(0, 7, 22, 0.25);
   }
   .scene {
@@ -211,6 +212,14 @@ section {
 }
 .skyline {
   animation: fade-in 0.9s ease;
+}
+.skyline.leaving {
+  animation: fade-out 0.9s ease forwards;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes fade-in {
   from {

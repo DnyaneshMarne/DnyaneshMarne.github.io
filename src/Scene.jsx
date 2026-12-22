@@ -22,6 +22,17 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
     return () => io.disconnect();
   }, []);
   const animate = wantMotion && onScreen;
+
+  // remember the last city for ~1s so its skyline can fade out
+  const [prevSkyline, setPrevSkyline] = useState(null);
+  const lastSkyline = useRef(skyline);
+  useEffect(() => {
+    if (lastSkyline.current === skyline) return undefined;
+    setPrevSkyline(lastSkyline.current);
+    lastSkyline.current = skyline;
+    const id = setTimeout(() => setPrevSkyline(null), 1000);
+    return () => clearTimeout(id);
+  }, [skyline]);
   const backRef = useRef(null);
   const frontRef = useRef(null);
   const skies = useRef([]);
@@ -58,6 +69,7 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
       <div className="window-view">
         <div className="sky-gradient" />
         <canvas ref={backRef} className="sky-canvas" />
+        {prevSkyline && prevSkyline !== skyline && <Skyline key={`old-${prevSkyline}`} type={prevSkyline} leaving />}
         <Skyline key={skyline} type={skyline} />
         <canvas ref={frontRef} className="sky-canvas" />
         <div className={`glass ${wet ? 'wet' : ''}`}>

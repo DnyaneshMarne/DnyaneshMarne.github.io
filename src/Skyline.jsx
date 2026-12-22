@@ -308,10 +308,10 @@ function Bay() {
 
 const VIEWS = { seattle: Seattle, nyc: NewYork, pune: Pune, clemson: Clemson, greenville: Greenville, bay: Bay };
 
-export default function Skyline({ type }) {
+export default function Skyline({ type, leaving = false }) {
   const View = VIEWS[type] || NewYork;
   return (
-    <svg className="skyline" viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg className={`skyline${leaving ? ' leaving' : ''}`} viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <View />
     </svg>
   );
