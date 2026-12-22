@@ -5,11 +5,11 @@
 const CONFIG = {
   clear: { clouds: 0, rain: 0, snow: 0, fog: 0, sun: 1, shade: 1 },
   partly: { clouds: 5, rain: 0, snow: 0, fog: 0, sun: 1, shade: 1 },
-  cloudy: { clouds: 11, rain: 0, snow: 0, fog: 0, sun: 0, shade: 0.82 },
-  fog: { clouds: 3, rain: 0, snow: 0, fog: 1, sun: 0, shade: 0.9 },
-  drizzle: { clouds: 9, rain: 140, snow: 0, fog: 0.2, sun: 0, shade: 0.68, len: 10, speed: 650 },
-  rain: { clouds: 11, rain: 420, snow: 0, fog: 0.1, sun: 0, shade: 0.52, len: 20, speed: 1100 },
-  snow: { clouds: 7, rain: 0, snow: 220, fog: 0.15, sun: 0, shade: 0.9 },
+  cloudy: { clouds: 7, rain: 0, snow: 0, fog: 0, sun: 0, shade: 0.82 },
+  fog: { clouds: 2, rain: 0, snow: 0, fog: 0.5, sun: 0, shade: 0.9 },
+  drizzle: { clouds: 9, rain: 140, snow: 0, fog: 0.08, sun: 0, shade: 0.68, len: 10, speed: 650 },
+  rain: { clouds: 11, rain: 420, snow: 0, fog: 0, sun: 0, shade: 0.52, len: 20, speed: 1100 },
+  snow: { clouds: 7, rain: 0, snow: 220, fog: 0, sun: 0, shade: 0.9 },
   thunder: { clouds: 13, rain: 520, snow: 0, fog: 0, sun: 0, shade: 0.34, len: 24, speed: 1400, lightning: true },
 };
 
@@ -52,7 +52,7 @@ function makeFogSprite() {
     const x = rand(0, 900);
     const y = rand(80, 180);
     const grad = g.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, 'rgba(235,238,242,0.35)');
+    grad.addColorStop(0, 'rgba(235,238,242,0.22)');
     grad.addColorStop(1, 'rgba(235,238,242,0)');
     g.fillStyle = grad;
     g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -77,7 +77,7 @@ export function createSky(canvas, layer = 'all') {
   const stars = [];
   const spriteCache = new Map();
   const fogSprite = makeFogSprite();
-  const fogBands = [0.25, 0.5, 0.72].map((y, i) => ({ y, x: rand(0, 1), speed: 6 + i * 5 }));
+  const fogBands = [0.55, 0.78, 0.95].map((y, i) => ({ y, x: rand(0, 1), speed: 6 + i * 5 }));
 
   let sunA = 0;
   let starA = 0;
@@ -118,7 +118,7 @@ export function createSky(canvas, layer = 'all') {
       img: sprite(c.shade, !isDay),
       key: shadeKey(),
       x: onscreen ? rand(-200, w) : -420 * scale - rand(0, 300),
-      y: rand(-40, h * 0.42),
+      y: rand(-60, h * 0.28),
       s: scale,
       v: rand(8, 22) * (kind === 'thunder' ? 2 : 1),
       a: onscreen ? 1 : 0,

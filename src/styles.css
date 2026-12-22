@@ -88,17 +88,6 @@ section {
   margin-top: 12px;
   text-align: center;
 }
-.scene-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 12px;
-}
-.sky-select {
-  min-width: 170px;
-}
 
 @media (max-width: 900px) {
   .stage {
@@ -123,9 +112,6 @@ section {
   .scene-caption {
     margin-top: 6px;
     font-size: 13px;
-  }
-  .scene-controls {
-    display: none;
   }
   .intro {
     min-height: auto;
@@ -304,18 +290,18 @@ section {
   animation: shimmer 1.2s ease-in-out infinite;
 }
 .sky-fog .skyline .snow {
-  opacity: 0.3;
+  opacity: 0.6;
 }
 .sky-fog .skyline .far {
-  opacity: 0.25;
+  opacity: 0.55;
 }
 .sky-fog .skyline .mid {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 .sky-rain .skyline .far,
 .sky-thunder .skyline .far,
 .sky-snow .skyline .far {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 /* raindrops sliding down the glass */

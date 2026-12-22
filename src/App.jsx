@@ -9,15 +9,12 @@ import Badge from '@cloudscape-design/components/badge';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
 import Link from '@cloudscape-design/components/link';
 import Button from '@cloudscape-design/components/button';
-import Select from '@cloudscape-design/components/select';
-import SegmentedControl from '@cloudscape-design/components/segmented-control';
-import Toggle from '@cloudscape-design/components/toggle';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 
 import Scene from './Scene';
 import { profile, places, jobs, education, projects, skills } from './data';
-import { fetchWeather, KINDS, KIND_LABEL, toF, localTime } from './weather';
+import { fetchAllWeather, KINDS, KIND_LABEL, toF, localTime } from './weather';
 
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,11 +23,9 @@ function useWeather() {
   const [byPlace, setByPlace] = useState({});
   useEffect(() => {
     const keys = [...new Set([...jobs.map((j) => j.place), ...education.map((e) => e.place)])];
-    keys.forEach((k) => {
-      fetchWeather(places[k])
-        .then((data) => setByPlace((s) => ({ ...s, [k]: { status: 'ok', data } })))
-        .catch(() => setByPlace((s) => ({ ...s, [k]: { status: 'error' } })));
-    });
+    fetchAllWeather(Object.fromEntries(keys.map((k) => [k, places[k]])))
+      .then((all) => setByPlace(Object.fromEntries(keys.map((k) => [k, { status: 'ok', data: all[k] }]))))
+      .catch(() => setByPlace(Object.fromEntries(keys.map((k) => [k, { status: 'error' }]))));
   }, []);
   return byPlace;
 }
@@ -120,9 +115,10 @@ const params = new URLSearchParams(window.location.search);
 
 export default function App() {
   const [dark, setDark] = useState(prefersDark);
-  const [animate, setAnimate] = useState(() => (params.has('motion') ? params.get('motion') !== '0' : !prefersStill()));
-  const [sky, setSky] = useState(() => SKY_OPTIONS.find((o) => o.value === params.get('sky')) || SKY_OPTIONS[0]);
-  const [time, setTime] = useState(() => (['day', 'night'].includes(params.get('time')) ? params.get('time') : 'live'));
+  // motion follows the visitor's system setting; ?sky= / ?time= / ?motion= remain as hidden demo overrides
+  const [animate] = useState(() => (params.has('motion') ? params.get('motion') !== '0' : !prefersStill()));
+  const [sky] = useState(() => SKY_OPTIONS.find((o) => o.value === params.get('sky')) || SKY_OPTIONS[0]);
+  const [time] = useState(() => (['day', 'night'].includes(params.get('time')) ? params.get('time') : 'live'));
   const weather = useWeather();
   const activeId = useActiveJob();
 
@@ -170,47 +166,6 @@ export default function App() {
             <Scene kind={kind} isDay={isDay} skyline={places[job.place].skyline} screen={job.screen} animate={animate} />
             <div className="scene-caption">
               <WeatherLine placeKey={job.place} w={w} />
-              {(sky.value !== 'live' || time !== 'live') && (
-                <Box variant="small" display="block" color="text-body-secondary">
-                  Previewing {sky.value === 'live' ? 'live weather' : KIND_LABEL[sky.value].toLowerCase()}
-                  {time !== 'live' ? ` at ${time}` : ''}.{' '}
-                  <Link
-                    variant="primary"
-                    fontSize="body-s"
-                    onFollow={(e) => {
-                      e.preventDefault();
-                      setSky(SKY_OPTIONS[0]);
-                      setTime('live');
-                    }}
-                    href="#"
-                  >
-                    Back to live
-                  </Link>
-                </Box>
-              )}
-            </div>
-            <div className="scene-controls">
-              <div className="sky-select">
-                <Select
-                  selectedOption={sky}
-                  onChange={({ detail }) => setSky(detail.selectedOption)}
-                  options={SKY_OPTIONS}
-                  ariaLabel="Preview weather"
-                />
-              </div>
-              <SegmentedControl
-                selectedId={time}
-                onChange={({ detail }) => setTime(detail.selectedId)}
-                label="Time of day"
-                options={[
-                  { id: 'live', text: 'Live' },
-                  { id: 'day', text: 'Day' },
-                  { id: 'night', text: 'Night' },
-                ]}
-              />
-              <Toggle checked={animate} onChange={({ detail }) => setAnimate(detail.checked)}>
-                Motion
-              </Toggle>
             </div>
           </div>
 

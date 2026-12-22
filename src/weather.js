@@ -26,33 +26,43 @@ export function kindFromCode(code) {
   return 'cloudy';
 }
 
-const cache = new Map();
+const TTL = 10 * 60 * 1000;
 
-export function fetchWeather({ lat, lon }) {
-  const key = `${lat},${lon}`;
-  if (!cache.has(key)) {
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-      '&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto';
-    const p = fetch(url)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Weather request failed: ${r.status}`);
-        return r.json();
-      })
-      .then((d) => ({
-        kind: kindFromCode(d.current.weather_code),
-        tempC: Math.round(d.current.temperature_2m),
-        isDay: d.current.is_day === 1,
-        wind: d.current.wind_speed_10m,
-        utcOffset: d.utc_offset_seconds,
-      }))
-      .catch((e) => {
-        cache.delete(key);
-        throw e;
-      });
-    cache.set(key, p);
+const parse = (d) => ({
+  kind: kindFromCode(d.current.weather_code),
+  tempC: Math.round(d.current.temperature_2m),
+  isDay: d.current.is_day === 1,
+  wind: d.current.wind_speed_10m,
+  utcOffset: d.utc_offset_seconds,
+});
+
+// One request for every place; cached for 10 minutes per browser session.
+// Takes { key: {lat, lon} } and resolves to { key: weather }.
+export async function fetchAllWeather(placeMap) {
+  const keys = Object.keys(placeMap);
+  const cacheKey = `wx:${keys.join(',')}`;
+  try {
+    const hit = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (hit && Date.now() - hit.t < TTL) return hit.data;
+  } catch (e) {
+    /* storage unavailable */
   }
-  return cache.get(key);
+  const lat = keys.map((k) => placeMap[k].lat).join(',');
+  const lon = keys.map((k) => placeMap[k].lon).join(',');
+  const r = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+      '&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto'
+  );
+  if (!r.ok) throw new Error(`Weather request failed: ${r.status}`);
+  const json = await r.json();
+  const list = Array.isArray(json) ? json : [json];
+  const data = Object.fromEntries(keys.map((k, i) => [k, parse(list[i])]));
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), data }));
+  } catch (e) {
+    /* ignore */
+  }
+  return data;
 }
 
 export const toF = (c) => Math.round((c * 9) / 5 + 32);
