@@ -466,3 +466,10 @@ section {
     animation: none !important;
   }
 }
+
+.sky-rain .skyline .snow,
+.sky-drizzle .skyline .snow,
+.sky-thunder .skyline .snow,
+.sky-cloudy .skyline .snow {
+  opacity: 0.55;
+}
