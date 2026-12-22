@@ -110,6 +110,9 @@ function JobCard({ job, w, active }) {
   );
 }
 
+// Everything that can drive the window: jobs, then schools.
+const stops = [...jobs, ...education.map((e, i) => ({ ...e, id: `edu-${i}`, screen: 'python' }))];
+
 const SKY_OPTIONS = [{ value: 'live', label: 'Live weather' }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))];
 
 // Optional URL overrides, e.g. ?sky=snow&time=night&motion=1
@@ -139,7 +142,7 @@ export default function App() {
     if (el) el.scrollIntoView();
   }, []);
 
-  const job = jobs.find((j) => j.id === activeId) || jobs[0];
+  const job = stops.find((j) => j.id === activeId) || jobs[0];
   const w = weather[job.place];
   const live = w?.status === 'ok' ? w.data : null;
   const kind = sky.value === 'live' ? live?.kind ?? 'partly' : sky.value;
@@ -254,26 +257,32 @@ export default function App() {
                     <JobCard job={j} w={weather[j.place]} active={j.id === activeId} />
                   </div>
                 ))}
+                <div id="education" className="job-anchor">
+                  <Header variant="h1">Education</Header>
+                </div>
+                {education.map((e, i) => (
+                  <div key={e.school} data-job={`edu-${i}`} className="job-anchor">
+                    <div className={`job ${activeId === `edu-${i}` ? 'active' : ''}`}>
+                      <Container
+                        header={
+                          <Header variant="h2" description={e.degree} actions={<WeatherBadge w={weather[e.place]} />}>
+                            {e.school}
+                          </Header>
+                        }
+                      >
+                        <SpaceBetween size="xs">
+                          <Box variant="small" display="block" color="text-body-secondary">
+                            {e.dates} · {places[e.place].name}
+                          </Box>
+                          <Box variant="p">{e.detail}</Box>
+                        </SpaceBetween>
+                      </Container>
+                    </div>
+                  </div>
+                ))}
               </SpaceBetween>
             </div>
           </div>
-        </section>
-
-        <section className="band" id="education">
-          <Container header={<Header variant="h1">Education</Header>}>
-            <ColumnLayout columns={2} variant="text-grid">
-              {education.map((e) => (
-                <SpaceBetween key={e.school} size="xxs">
-                  <Box variant="h3">{e.school}</Box>
-                  <Box variant="strong">{e.degree}</Box>
-                  <Box color="text-body-secondary">
-                    {e.dates} · {places[e.place].name}
-                  </Box>
-                  <Box variant="p">{e.detail}</Box>
-                </SpaceBetween>
-              ))}
-            </ColumnLayout>
-          </Container>
         </section>
 
         <section className="band" id="projects">

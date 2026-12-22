@@ -17,10 +17,10 @@ export const profile = {
 export const places = {
   // skyline: which window view to draw (see src/Skyline.jsx)
   eastPaloAlto: { name: 'East Palo Alto, CA', lat: 37.4688, lon: -122.1411, skyline: 'bay' },
-  primeVideo: { name: 'United States', lat: 37.4688, lon: -122.1411, skyline: 'metro' }, // TODO: real city + coordinates
-  barclays: { name: 'United States', lat: 40.7128, lon: -74.006, skyline: 'metro' }, // TODO: real city + coordinates
+  seattle: { name: 'Seattle, WA', lat: 47.6062, lon: -122.3321, skyline: 'seattle' }, // assumed for Prime Video
+  newYork: { name: 'New York, NY', lat: 40.7128, lon: -74.006, skyline: 'nyc' }, // assumed for Barclays
   greenville: { name: 'Greenville, SC', lat: 34.8526, lon: -82.394, skyline: 'greenville' },
-  clemson: { name: 'Clemson, SC', lat: 34.6834, lon: -82.8374, skyline: 'greenville' },
+  clemson: { name: 'Clemson, SC', lat: 34.6834, lon: -82.8374, skyline: 'clemson' },
   pune: { name: 'Pune, India', lat: 18.5204, lon: 73.8567, skyline: 'pune' },
 };
 
@@ -44,7 +44,7 @@ export const jobs = [
     id: 'prime',
     company: 'Amazon Prime Video',
     team: 'Android and iOS platform',
-    place: 'primeVideo',
+    place: 'seattle',
     screen: 'kotlin',
     roles: [{ title: 'Software Engineer', dates: 'Jun 2025 – Jun 2026' }],
     points: [
@@ -57,7 +57,7 @@ export const jobs = [
     id: 'barclays',
     company: 'Barclays Investment Bank',
     team: 'Site Reliability Engineering',
-    place: 'barclays',
+    place: 'newYork',
     screen: 'shell',
     roles: [
       { title: 'AVP, Software Engineer SRE', dates: 'Mar 2025 – Jun 2025' },

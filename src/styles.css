@@ -260,6 +260,52 @@ section {
   opacity: var(--lit);
   transition: opacity 1.5s;
 }
+.skyline .water {
+  fill: color-mix(in srgb, var(--sky-bottom) 45%, var(--mid));
+  transition: fill 1.5s;
+}
+.skyline .shimmer rect {
+  fill: rgba(255, 255, 255, 0.5);
+  animation: shimmer 3.5s ease-in-out infinite;
+}
+.night .skyline .shimmer rect {
+  fill: rgba(255, 214, 140, 0.55);
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.8; }
+}
+.skyline .snow {
+  fill: #f4f7fb;
+  transition: fill 1.5s, opacity 1.5s;
+}
+.night .skyline .snow {
+  fill: #8d99ad;
+}
+.skyline .orange {
+  fill: #f56600 !important;
+}
+.skyline .clock {
+  fill: #f3efe4;
+  transition: fill 1.5s;
+}
+.night .skyline .clock {
+  fill: #ffe7a8;
+}
+.skyline .lit .lit-stroke {
+  fill: none;
+  stroke: #ffd27a;
+}
+.skyline .lamps rect {
+  fill: #fff6d8;
+}
+.skyline .falls rect {
+  fill: rgba(255, 255, 255, 0.7);
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+.sky-fog .skyline .snow {
+  opacity: 0.3;
+}
 .sky-fog .skyline .far {
   opacity: 0.25;
 }
@@ -339,7 +385,7 @@ section {
 
 /* ---------- room animations ---------- */
 .code-scroll { animation: code 10s linear infinite; }
-@keyframes code { to { transform: translateY(-108px); } }
+@keyframes code { to { transform: translateY(-96px); } }
 
 .cursor { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -363,7 +409,7 @@ section {
 
 .head {
   transform-box: fill-box;
-  transform-origin: 35% 95%;
+  transform-origin: 50% 100%;
   animation: nod 7s ease-in-out infinite;
 }
 @keyframes nod {
