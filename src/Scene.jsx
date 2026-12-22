@@ -129,6 +129,8 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
         <rect className="night-only" x="0" y="0" width="800" height="600" fill="url(#lampGlow)" />
         <rect className="night-only" x="0" y="0" width="800" height="600" fill="url(#screenGlow)" />
 
+        {/* the desk setup sits a little further back so the city stays clear */}
+        <g transform="translate(400 600) scale(0.8) translate(-400 -600)">
         {/* desk, against the wall under the window */}
         <rect className="desk" x="110" y="470" width="580" height="12" rx="3" />
         <rect className="desk-front" x="114" y="482" width="572" height="9" />
@@ -197,6 +199,7 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
           <rect className="chair" x="344" y="506" width="112" height="86" rx="20" />
           <rect className="chair-light" x="354" y="514" width="92" height="6" rx="3" />
           <rect className="chair" x="394" y="590" width="12" height="10" />
+        </g>
         </g>
       </svg>
     </div>
