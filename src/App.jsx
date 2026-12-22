@@ -93,7 +93,7 @@ function JobCard({ job, active }) {
 }
 
 // Everything that can drive the window: jobs, then schools.
-const stops = [...jobs, ...education.map((e, i) => ({ ...e, id: `edu-${i}`, screen: 'python' }))];
+const stops = [...jobs, ...education.map((e, i) => ({ ...e, id: `edu-${i}`, screen: 'notebook' }))];
 
 const SKY_OPTIONS = [{ value: 'live', label: 'Live weather' }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))];
 

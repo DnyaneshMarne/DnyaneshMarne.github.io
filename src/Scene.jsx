@@ -1,41 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createSky, PALETTE } from './skyEngine';
 import Skyline from './Skyline';
+import Screen from './Screen';
 
 // The room is drawn in an 800x600 box. The window opening is at
 // x 150..650, y 60..390, and the live sky sits behind that hole.
-
-const CODE_COLORS = {
-  tsx: ['#c792ea', '#82aaff', '#c3e88d', '#89ddff', '#f78c6c'],
-  kotlin: ['#cc7832', '#9876aa', '#6a8759', '#ffc66d', '#a9b7c6'],
-  shell: ['#7ee787', '#7ee787', '#a5d6ff', '#e6edf3', '#7ee787'],
-  python: ['#ffd43b', '#79b8ff', '#b392f0', '#9ecbff', '#e1e4e8'],
-  apex: ['#4fc1ff', '#9cdcfe', '#ce9178', '#4ec9b0', '#dcdcaa'],
-};
-
-function codeLines(seed) {
-  let s = seed;
-  const r = () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-  const lines = [];
-  let indent = 0;
-  for (let i = 0; i < 12; i++) {
-    const segs = [];
-    let x = 316 + indent * 9;
-    const n = 1 + Math.floor(r() * 3);
-    for (let j = 0; j < n; j++) {
-      const w = 10 + r() * 34;
-      if (x + w > 486) break;
-      segs.push({ x, w, c: Math.floor(r() * 5) });
-      x += w + 4;
-    }
-    lines.push(segs);
-    indent = Math.max(0, Math.min(3, indent + (r() < 0.35 ? 1 : r() < 0.5 ? -1 : 0)));
-  }
-  return lines;
-}
 
 const DROPS = Array.from({ length: 16 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -43,7 +12,7 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   dur: 2.5 + ((i * 7) % 20) / 10,
 }));
 
-export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: wantMotion, label }) {
+export default function Scene({ kind, isDay, skyline, screen = 'console', animate: wantMotion, label }) {
   const rootRef = useRef(null);
   const [onScreen, setOnScreen] = useState(true);
   // stop drawing when the scene is scrolled out of view
@@ -72,8 +41,6 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
   }, [kind, isDay, animate]);
 
   const [top, bottom] = (PALETTE[kind] || PALETTE.clear)[isDay ? 'day' : 'night'];
-  const lines = useMemo(() => codeLines(screen.length * 977 + 13), [screen]);
-  const colors = CODE_COLORS[screen] || CODE_COLORS.tsx;
   const wet = kind === 'rain' || kind === 'drizzle' || kind === 'thunder';
 
   return (
@@ -107,7 +74,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
             <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
           </radialGradient>
           <clipPath id="screenClip">
-            <rect x="306" y="336" width="188" height="106" rx="2" />
+            <rect x="272" y="306" width="256" height="140" rx="2" />
           </clipPath>
         </defs>
 
@@ -164,29 +131,13 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
         <path className="night-only lamp-cone" d="M634 400 L590 470 L676 470Z" />
 
         {/* monitor, centred in front of the person */}
-        <rect className="monitor" x="394" y="446" width="12" height="24" />
+        <rect className="monitor" x="394" y="452" width="12" height="18" />
         <rect className="monitor" x="368" y="465" width="64" height="6" rx="2" />
-        <rect className="monitor" x="298" y="328" width="204" height="122" rx="6" />
-        <rect className={`screen screen-${screen}`} x="306" y="336" width="188" height="106" rx="2" />
+        <rect className="monitor" x="264" y="298" width="272" height="156" rx="7" />
         <g clipPath="url(#screenClip)">
-          <g className="code-scroll">
-            {[0, 1].map((rep) =>
-              lines.map((segs, i) =>
-                segs.map((sg, j) => (
-                  <rect
-                    key={`${rep}-${i}-${j}`}
-                    x={sg.x}
-                    y={344 + (rep * 12 + i) * 8}
-                    width={sg.w}
-                    height={3.5}
-                    rx={1.75}
-                    fill={colors[sg.c]}
-                  />
-                ))
-              )
-            )}
+          <g transform="translate(272 306) scale(1.3617 1.3208) translate(-306 -336)">
+            <Screen type={screen} />
           </g>
-          <rect className="cursor" x="316" y="430" width="5" height="6" fill={colors[0]} />
         </g>
         <ellipse className="mouse" cx="490" cy="468" rx="9" ry="4.5" />
 

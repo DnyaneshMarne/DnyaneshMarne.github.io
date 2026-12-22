@@ -32,7 +32,7 @@ export const jobs = [
     company: 'Amazon Web Services',
     team: 'AWS Console · Cloudscape Design System',
     place: 'eastPaloAlto',
-    screen: 'tsx',
+    screen: 'console',
     roles: [{ title: 'Software Engineer', dates: 'Jun 2026 – Present' }],
     points: [
       // TODO: add your own highlights
@@ -45,7 +45,7 @@ export const jobs = [
     company: 'Amazon Prime Video',
     team: 'Android and iOS platform',
     place: 'seattle',
-    screen: 'kotlin',
+    screen: 'video',
     roles: [{ title: 'Software Engineer', dates: 'Jun 2025 – Jun 2026' }],
     points: [
       // TODO: add your own highlights
@@ -58,7 +58,7 @@ export const jobs = [
     company: 'Barclays Investment Bank',
     team: 'Site Reliability Engineering',
     place: 'newYork',
-    screen: 'shell',
+    screen: 'trading',
     roles: [
       { title: 'AVP, Software Engineer SRE', dates: 'Mar 2025 – Jun 2025' },
       { title: 'BA4, Software Engineer SRE', dates: 'Jan 2023 – Mar 2025' },
@@ -76,7 +76,7 @@ export const jobs = [
     company: 'Clemson University International Center for Automotive Research',
     team: 'Internship',
     place: 'greenville',
-    screen: 'python',
+    screen: 'robotics',
     roles: [{ title: 'Software Engineer Intern', dates: 'Apr 2022 – Dec 2022' }],
     points: [
       'Built a full-stack web app for managing, visualizing and editing robotic maps.',
@@ -92,7 +92,7 @@ export const jobs = [
     company: 'Accenture',
     team: 'Salesforce · nCino',
     place: 'pune',
-    screen: 'apex',
+    screen: 'crm',
     roles: [
       { title: 'Application Development Analyst', dates: 'Dec 2019 – Jul 2021' },
       { title: 'Application Development Associate', dates: 'Nov 2017 – Nov 2019' },

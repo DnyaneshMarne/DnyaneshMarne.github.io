@@ -498,3 +498,27 @@ section {
 .room .head .hair-light {
   stroke-width: 1.5;
 }
+
+/* monitor app animations */
+.screen-ui { animation: fade-in 0.6s ease; }
+.ui-scroll { animation: ui-scroll 8s linear infinite; }
+@keyframes ui-scroll { to { transform: translateY(-60px); } }
+.ui-select { animation: ui-select 8s steps(1) infinite; }
+@keyframes ui-select {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(16px); }
+  50% { transform: translateY(32px); }
+  75% { transform: translateY(8px); }
+}
+.ui-draw { stroke-dasharray: 400; animation: ui-draw 5s linear infinite; }
+@keyframes ui-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.ui-blink { animation: blink 1.4s steps(1) infinite; }
+.ui-bar { transform-box: fill-box; transform-origin: left center; animation: ui-bar 2.4s ease-in-out infinite alternate; }
+@keyframes ui-bar { from { transform: scaleX(0.55); } to { transform: scaleX(1); } }
+.ui-hero2 { animation: ui-hero 7s ease-in-out infinite; }
+@keyframes ui-hero { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+.ui-pulse { animation: ui-pulse 2s ease-in-out infinite; }
+@keyframes ui-pulse { 50% { opacity: 0.6; } }
+.ui-grow { transform-box: fill-box; transform-origin: bottom; animation: ui-grow 4s ease-out infinite; }
+@keyframes ui-grow { 0% { transform: scaleY(0.2); } 30%, 100% { transform: scaleY(1); } }
+.night .screen-ui { filter: brightness(0.92); }
