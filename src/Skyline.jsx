@@ -166,37 +166,42 @@ function NewYork() {
   );
 }
 
-/* ---------- Pune: Shaniwar Wada gate, Parvati hill temple, Sinhagad ---------- */
+/* ---------- Pune: Shaniwar Wada gate, Parvati hill temple, Sinhagad ----------
+   The monitor covers roughly x 114..386 below y 238, so the landmarks sit
+   to the left (Shaniwar Wada), right (Parvati) and up top (Sinhagad). */
 function Pune() {
-  const mid = useMemo(() => towers(17, { minH: 20, maxH: 55, minW: 16, maxW: 30, density: 0.3 }), []);
+  const mid = useMemo(() => towers(17, { x0: 110, x1: 390, minH: 20, maxH: 55, minW: 16, maxW: 30, density: 0.3 }), []);
   return (
     <>
-      {/* Sinhagad: flat-topped fort hill */}
-      <path className="far" d="M0 230 L50 214 L90 176 L170 172 L210 204 L260 214 V292 H0Z" />
-      {/* Parvati hill with temple */}
-      <path className="far" d="M300 292 L360 206 Q390 192 420 206 L490 292Z" />
-      <g className="far">
-        <rect x="376" y="186" width="30" height="14" />
-        <path d="M384 186 Q391 168 398 186Z" />
-        <path d="M376 188 Q380 180 384 188Z M398 188 Q402 180 406 188Z" />
-        <rect x="390.5" y="160" width="1.2" height="10" />
-      </g>
+      {/* Sinhagad: flat-topped fort hill across the back */}
+      <path className="far" d="M60 292 L120 214 L160 178 L250 172 L290 200 L340 216 L380 292Z" />
+      <path className="far stroke" d="M168 178 h4 v-5 h4 v5 h14 v-5 h4 v5 h14 v-5 h4 v5 h14 v-5 h4 v5 h14 v-4 h4 v4" fill="none" strokeWidth="2" />
       <Towers list={mid} className="mid" />
-      {/* Shaniwar Wada: fort wall, bastions and the big Dilli Darwaza gate */}
+      {/* Parvati hill with its temple, on the right */}
+      <path className="mid" d="M360 292 L410 200 Q440 182 470 200 L520 292Z" />
       <g className="near">
-        <path d="M110 292 V246 h6 v-5 h6 v5 h6 v-5 h6 v5 h6 v-5 h6 v5 h6 v-5 h6 v5 h6 v-5 h6 v5 H350 V292Z" />
-        <path d="M104 292 V236 Q114 226 124 236 V292Z" />
-        <path d="M168 292 V230 Q180 218 192 230 V292Z" />
-        <path d="M272 292 V230 Q284 218 296 230 V292Z" />
-        <path d="M340 292 V236 Q350 226 360 236 V292Z" />
-        <path fillRule="evenodd" d="M206 292 V214 H258 V292Z M220 292 V250 Q232 230 244 250 V292Z" />
-        <path d="M204 214 h56 v-4 h-56Z" />
-        <path d="M212 210 Q216 202 220 210Z M228 210 Q232 200 236 210Z M244 210 Q248 202 252 210Z" />
+        <rect x="424" y="176" width="34" height="18" />
+        <path d="M432 176 Q441 150 450 176Z" />
+        <path d="M424 178 Q429 166 434 178Z M448 178 Q453 166 458 178Z" />
+        <rect x="440.4" y="140" width="1.2" height="14" />
+        <path d="M441.6 140 l8 3 l-8 3z" />
       </g>
-      <Palm x={40} h={62} />
-      <Palm x={64} h={48} s={0.8} />
-      <Tree x={430} r={20} />
-      <Palm x={474} h={58} s={0.9} />
+      {/* Shaniwar Wada: bastions and the big Dilli Darwaza gate, on the left */}
+      <g className="near">
+        <path d="M0 292 V232 h5 v-5 h5 v5 h5 v-5 h5 v5 H112 V292Z" />
+        <path d="M0 292 V214 Q12 200 24 214 V292Z" />
+        <path d="M88 292 V214 Q100 200 112 214 V292Z" />
+        <path fillRule="evenodd" d="M30 292 V182 H82 V292Z M44 292 V236 Q56 212 68 236 V292Z" />
+        <path d="M27 182 h58 v-5 h-58Z" />
+        <path d="M34 177 Q38 168 42 177Z M52 177 Q56 166 60 177Z M70 177 Q74 168 78 177Z" />
+      </g>
+      <g className="lit">
+        <rect x="38" y="196" width="4" height="6" />
+        <rect x="54" y="196" width="4" height="6" />
+        <rect x="70" y="196" width="4" height="6" />
+      </g>
+      <Palm x={128} h={56} s={0.85} />
+      <Palm x={492} h={58} s={0.8} />
       <path className="near" d="M0 292 H500 V330 H0Z" />
     </>
   );
