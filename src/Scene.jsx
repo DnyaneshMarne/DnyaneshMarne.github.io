@@ -188,10 +188,12 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
           </g>
           <rect className="cursor" x="316" y="430" width="5" height="6" fill={colors[0]} />
         </g>
-        <ellipse className="mouse" cx="506" cy="468" rx="9" ry="4.5" />
+        <ellipse className="mouse" cx="490" cy="468" rx="9" ry="4.5" />
 
         {/* person, seen from behind, facing the screen and the window */}
         <g className="person">
+          {/* body narrowed around the centre line for a leaner build */}
+          <g transform="translate(400 0) scale(0.84 1) translate(-400 0)">
           {/* elbows out to the sides */}
           <path className="hoodie-dark" d="M352 462 C326 474 314 500 316 528 L334 530 C334 508 340 490 358 478Z" />
           <path className="hoodie-dark" d="M448 462 C474 474 486 500 484 526 L466 528 C466 508 460 490 442 478Z" />
@@ -207,6 +209,7 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
           <path className="hood-inner" d="M374 460 C374 484 426 484 426 460 C418 454 382 454 374 460Z" />
 
           <rect className="skin-dark" x="387" y="418" width="26" height="40" rx="8" />
+          </g>
           <g className="head">
             <ellipse className="skin" cx="371" cy="404" rx="5" ry="8" />
             <ellipse className="skin" cx="429" cy="404" rx="5" ry="8" />
@@ -219,8 +222,8 @@ export default function Scene({ kind, isDay, skyline, screen = 'tsx', animate: w
           </g>
 
           {/* office chair back */}
-          <rect className="chair" x="328" y="504" width="144" height="88" rx="22" />
-          <rect className="chair-light" x="340" y="512" width="120" height="6" rx="3" />
+          <rect className="chair" x="344" y="506" width="112" height="86" rx="20" />
+          <rect className="chair-light" x="354" y="514" width="92" height="6" rx="3" />
           <rect className="chair" x="394" y="590" width="12" height="10" />
         </g>
       </svg>
