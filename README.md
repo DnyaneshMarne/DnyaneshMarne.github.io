@@ -23,4 +23,20 @@ Holidays are picked from each city's local date (`getHoliday` in `src/Decor.jsx`
 
 Pushing to `main` builds and deploys through `.github/workflows/deploy.yml`. In the repo settings, Pages → Source must be set to **GitHub Actions**.
 
+Custom domain: `dnyanesh.net` (Squarespace DNS). `public/CNAME` holds the domain; the domain is also entered under Settings → Pages → Custom domain. DNS records at Squarespace:
+
+| Type | Host | Value |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| AAAA | @ | 2606:50c0:8000::153 |
+| AAAA | @ | 2606:50c0:8001::153 |
+| AAAA | @ | 2606:50c0:8002::153 |
+| AAAA | @ | 2606:50c0:8003::153 |
+| CNAME | www | dnyaneshmarne.github.io |
+
+The festival preview button under the window is temporary: set `SHOW_FESTIVAL_PREVIEW` to `false` in `src/App.jsx` to hide it.
+
 The previous hand-written site is kept in `legacy/`.

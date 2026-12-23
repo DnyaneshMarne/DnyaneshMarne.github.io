@@ -594,3 +594,8 @@ section {
   from { transform: translate(0, 0) rotate(0deg); }
   to { transform: translate(-30px, 350px) rotate(540deg); }
 }
+
+/* temporary festival preview button */
+.festival-preview {
+  margin-top: 8px;
+}
