@@ -98,23 +98,6 @@ const stops = [...jobs, ...education.map((e, i) => ({ ...e, id: `edu-${i}`, scre
 
 const SKY_OPTIONS = [{ value: 'live', label: 'Live weather' }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))];
 
-// TEMPORARY: a button under the window that cycles through every festival.
-// Set to false (or delete this block and the button) when done previewing.
-const SHOW_FESTIVAL_PREVIEW = true;
-const FESTIVAL_PREVIEW = [
-  { id: 'christmas', label: 'Christmas', place: 'eastPaloAlto', time: 'day' },
-  { id: 'newyear', label: 'New Year', place: 'newYork', time: 'night' },
-  { id: 'halloween', label: 'Halloween', place: 'clemson', time: 'night' },
-  { id: 'thanksgiving', label: 'Thanksgiving', place: 'greenville', time: 'day' },
-  { id: 'july4', label: 'Fourth of July', place: 'seattle', time: 'night' },
-  { id: 'diwali', label: 'Diwali', place: 'pune', time: 'night' },
-  { id: 'holi', label: 'Holi', place: 'pune', time: 'day' },
-  { id: 'ganesh', label: 'Ganesh Chaturthi', place: 'pune', time: 'day' },
-  { id: 'sankranti', label: 'Makar Sankranti', place: 'pune', time: 'day' },
-  { id: 'independence', label: 'Independence Day (India)', place: 'pune', time: 'day' },
-  { id: 'christmas-in', label: 'Christmas in Pune', place: 'pune', time: 'night' },
-];
-
 // Optional URL overrides, e.g. ?sky=snow&time=night&motion=1
 const params = new URLSearchParams(window.location.search);
 
@@ -126,7 +109,6 @@ export default function App() {
   const [time] = useState(() => (['day', 'night', 'golden'].includes(params.get('time')) ? params.get('time') : 'live'));
   // re-render every 20s so the wall clock and golden hour stay current
   const [, setTick] = useState(0);
-  const [previewIdx, setPreviewIdx] = useState(-1);
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 20000);
     return () => clearInterval(id);
@@ -164,25 +146,21 @@ export default function App() {
   }, []);
 
   const job = stops.find((j) => j.id === activeId) || jobs[0];
-
-  // TEMPORARY festival preview: picks a fitting city and time for each festival
-  const preview = SHOW_FESTIVAL_PREVIEW && previewIdx >= 0 ? FESTIVAL_PREVIEW[previewIdx] : null;
-  const placeKey = preview?.place ?? job.place;
+  const placeKey = job.place;
   const place = places[placeKey];
 
   const w = weather[placeKey];
   const live = w?.status === 'ok' ? w.data : null;
   const kind = sky.value === 'live' ? live?.kind ?? 'partly' : sky.value;
-  const timeMode = preview?.time ?? time;
+  const timeMode = time;
   const isDay = timeMode === 'live' ? live?.isDay ?? guessIsDay(place) : timeMode !== 'night';
   const golden = timeMode === 'golden' || (timeMode === 'live' && isGoldenHour(live));
   // the city's own calendar date decides which holiday (if any) is decorated
   const offsetSec = live ? live.utcOffset : place.lon * 240;
   const cityNow = new Date(Date.now() + offsetSec * 1000);
   const holidayParam = params.get('holiday');
-  const holiday = preview
-    ? preview.id
-    : holidayParam === 'none'
+  const holiday =
+    holidayParam === 'none'
       ? null
       : HOLIDAYS.includes(holidayParam)
         ? holidayParam
@@ -234,17 +212,6 @@ export default function App() {
               <Box variant="small" color="text-body-secondary">
                 {place.name}
               </Box>
-              {SHOW_FESTIVAL_PREVIEW && (
-                <div className="festival-preview">
-                  <Button
-                    iconName="angle-right"
-                    iconAlign="right"
-                    onClick={() => setPreviewIdx((i) => (i + 1 >= FESTIVAL_PREVIEW.length ? -1 : i + 1))}
-                  >
-                    {preview ? `${preview.label} · next` : 'Preview festivals'}
-                  </Button>
-                </div>
-              )}
             </div>
           </div>
 

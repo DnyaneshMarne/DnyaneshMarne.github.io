@@ -37,6 +37,4 @@ Custom domain: `dnyanesh.net` (Squarespace DNS). `public/CNAME` holds the domain
 | AAAA | @ | 2606:50c0:8003::153 |
 | CNAME | www | dnyaneshmarne.github.io |
 
-The festival preview button under the window is temporary: set `SHOW_FESTIVAL_PREVIEW` to `false` in `src/App.jsx` to hide it.
-
 The previous hand-written site is kept in `legacy/`.

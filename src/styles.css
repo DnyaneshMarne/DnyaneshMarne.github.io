@@ -595,7 +595,14 @@ section {
   to { transform: translate(-30px, 350px) rotate(540deg); }
 }
 
-/* temporary festival preview button */
-.festival-preview {
-  margin-top: 8px;
+.rocket { opacity: 0; animation: rocket 4.5s ease-out infinite; }
+@keyframes rocket {
+  0% { opacity: 1; stroke-dashoffset: 0; }
+  7% { opacity: 1; stroke-dashoffset: -240; }
+  9%, 100% { opacity: 0; stroke-dashoffset: -240; }
+}
+.spider { animation: spider 5s ease-in-out infinite; }
+@keyframes spider { 50% { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .rocket { display: none; }
 }
