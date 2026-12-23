@@ -21,7 +21,7 @@ export const places = {
   newYork: { name: 'New York, NY', lat: 40.7128, lon: -74.006, skyline: 'nyc' },
   greenville: { name: 'Greenville, SC', lat: 34.8526, lon: -82.394, skyline: 'greenville' },
   clemson: { name: 'Clemson, SC', lat: 34.6834, lon: -82.8374, skyline: 'clemson' },
-  pune: { name: 'Pune, India', lat: 18.5204, lon: 73.8567, skyline: 'pune' },
+  pune: { name: 'Pune, India', lat: 18.5204, lon: 73.8567, skyline: 'pune', region: 'in' },
 };
 
 // The first entry is the current job; its place drives the landing-page view.

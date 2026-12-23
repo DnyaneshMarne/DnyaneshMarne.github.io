@@ -12,6 +12,7 @@ import Button from '@cloudscape-design/components/button';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 
 import Scene from './Scene';
+import { getHoliday, HOLIDAYS } from './Decor';
 import { profile, places, jobs, education, projects, skills } from './data';
 import { fetchAllWeather, KINDS, KIND_LABEL, localMinutes, isGoldenHour } from './weather';
 
@@ -150,6 +151,16 @@ export default function App() {
   const kind = sky.value === 'live' ? live?.kind ?? 'partly' : sky.value;
   const isDay = time === 'live' ? live?.isDay ?? guessIsDay(places[job.place]) : time !== 'night';
   const golden = time === 'golden' || (time === 'live' && isGoldenHour(live));
+  // the city's own calendar date decides which holiday (if any) is decorated
+  const offsetSec = live ? live.utcOffset : places[job.place].lon * 240;
+  const cityNow = new Date(Date.now() + offsetSec * 1000);
+  const holidayParam = params.get('holiday');
+  const holiday =
+    holidayParam === 'none'
+      ? null
+      : HOLIDAYS.includes(holidayParam)
+        ? holidayParam
+        : getHoliday({ y: cityNow.getUTCFullYear(), m: cityNow.getUTCMonth() + 1, d: cityNow.getUTCDate() }, places[job.place].region);
   const localMin = live
     ? localMinutes(live.utcOffset)
     : (new Date().getUTCHours() * 60 + new Date().getUTCMinutes() + places[job.place].lon * 4 + 2880) % 1440;
@@ -185,6 +196,9 @@ export default function App() {
               isDay={isDay}
               golden={golden}
               localMin={localMin}
+              sunrise={live?.sunrise ?? null}
+              sunset={live?.sunset ?? null}
+              holiday={holiday}
               skyline={places[job.place].skyline}
               screen={job.screen}
               animate={animate}

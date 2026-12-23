@@ -15,7 +15,9 @@ npm install
 npm run dev
 ```
 
-Preview any weather with URL parameters, e.g. `/?sky=snow&time=night` (`sky`: clear, partly, cloudy, fog, drizzle, rain, snow, thunder; `time`: day, night, golden; `motion=0|1`). Link to a job with `#job-<id>`.
+Preview any weather with URL parameters, e.g. `/?sky=snow&time=night` (`sky`: clear, partly, cloudy, fog, drizzle, rain, snow, thunder; `time`: day, night, golden; `motion=0|1`; `holiday`: christmas, christmas-in, newyear, halloween, thanksgiving, july4, diwali, holi, ganesh, sankranti, independence, none).
+
+Holidays are picked from each city's local date (`getHoliday` in `src/Decor.jsx`). Diwali, Holi and Ganesh Chaturthi move every year: their dates are listed in `IN_DATES` there, through 2029. Link to a job with `#job-<id>`.
 
 ## Deploy
 

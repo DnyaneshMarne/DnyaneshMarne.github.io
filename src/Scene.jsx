@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createSky, PALETTE, GOLDEN } from './skyEngine';
 import Skyline from './Skyline';
 import Screen from './Screen';
+import Light from './Light';
+import { RoomDecor, SkyDecor } from './Decor';
 
 // The room is drawn in an 800x600 box. The window opening is at
 // x 150..650, y 60..390, and the live sky sits behind that hole.
@@ -12,7 +14,7 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   dur: 2.5 + ((i * 7) % 20) / 10,
 }));
 
-export default function Scene({ kind, isDay, golden = false, localMin = null, skyline, screen = 'console', animate: wantMotion, label }) {
+export default function Scene({ kind, isDay, golden = false, localMin = null, sunrise = null, sunset = null, holiday = null, skyline, screen = 'console', animate: wantMotion, label }) {
   const rootRef = useRef(null);
   const [onScreen, setOnScreen] = useState(true);
   // stop drawing when the scene is scrolled out of view
@@ -71,7 +73,13 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
         <canvas ref={backRef} className="sky-canvas" />
         {prevSkyline && prevSkyline !== skyline && <Skyline key={`old-${prevSkyline}`} type={prevSkyline} leaving />}
         <Skyline key={skyline} type={skyline} />
+        {holiday && (
+          <svg className="sky-decor" viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <SkyDecor holiday={holiday} isDay={isDay} />
+          </svg>
+        )}
         <canvas ref={frontRef} className="sky-canvas" />
+        <div className="glass-sheen" />
         <div className={`glass ${wet ? 'wet' : ''}`}>
           {DROPS.map((d, i) => (
             <span key={i} style={{ left: `${d.left}%`, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }} />
@@ -137,6 +145,8 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
           <rect className="book3" x="20" y="-28" width="12" height="28" transform="rotate(12 26 0)" />
         </g>
 
+        <RoomDecor holiday={holiday} />
+
         {/* night lighting */}
         <rect className="night-only" x="0" y="0" width="800" height="600" fill="url(#lampGlow)" />
         <rect className="night-only" x="0" y="0" width="800" height="600" fill="url(#screenGlow)" />
@@ -148,6 +158,14 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
         <rect className="desk-front" x="114" y="482" width="572" height="9" />
         <rect className="desk-front" x="130" y="491" width="12" height="109" />
         <rect className="desk-front" x="658" y="491" width="12" height="109" />
+
+        {/* soft contact shadows */}
+        <g className="contact-shadow">
+          <ellipse cx="209" cy="470.5" rx="17" ry="2.5" />
+          <ellipse cx="400" cy="470.5" rx="40" ry="3" />
+          <ellipse cx="649" cy="471" rx="26" ry="2.5" />
+          <ellipse cx="400" cy="598" rx="96" ry="8" />
+        </g>
 
         {/* mug */}
         <g transform="translate(196 438)">
@@ -174,6 +192,7 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
             <Screen type={screen} />
           </g>
         </g>
+        <path className="glass-sheen-monitor" d="M272 306 H340 L300 446 H272Z" />
         <ellipse className="mouse" cx="490" cy="468" rx="9" ry="4.5" />
 
         {/* person, seen from behind, facing the screen and the window */}
@@ -213,6 +232,7 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, sk
           <rect className="chair" x="394" y="590" width="12" height="10" />
         </g>
         </g>
+        <Light kind={kind} isDay={isDay} golden={golden} localMin={localMin} sunrise={sunrise} sunset={sunset} />
       </svg>
     </div>
   );
