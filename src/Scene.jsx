@@ -5,6 +5,29 @@ import Screen from './Screen';
 import Light from './Light';
 import { RoomDecor, SkyDecor } from './Decor';
 
+// a plane crossing at night, birds on fine days (window coordinates 500x330)
+function SkyTraffic({ isDay, kind }) {
+  const fine = kind === 'clear' || kind === 'partly';
+  if (isDay && !fine) return null;
+  return (
+    <svg className="sky-traffic" viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {isDay ? (
+        <g className="birds">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} transform={`translate(${i * 9 - (i % 2) * 4} ${60 + Math.abs(i - 2) * 5})`} d="M0 0 q3 -3 6 0 q3 -3 6 0" fill="none" strokeWidth="1.2" />
+          ))}
+        </g>
+      ) : (
+        <g className="plane">
+          <circle className="plane-strobe" cx="0" cy="40" r="1.2" fill="#ffffff" />
+          <circle className="plane-beacon" cx="-5" cy="41" r="1.1" fill="#ff4040" />
+          <circle cx="3" cy="40.5" r="0.8" fill="#7dff9a" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 // The room is drawn in an 800x600 box. The window opening is at
 // x 150..650, y 60..390, and the live sky sits behind that hole.
 
@@ -14,7 +37,7 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   dur: 2.5 + ((i * 7) % 20) / 10,
 }));
 
-export default function Scene({ kind, isDay, golden = false, localMin = null, sunrise = null, sunset = null, holiday = null, skyline, screen = 'console', animate: wantMotion, label }) {
+export default function Scene({ kind, isDay, golden = false, localMin = null, sunrise = null, sunset = null, holiday = null, holidayLights = null, skyline, screen = 'console', animate: wantMotion, label }) {
   const rootRef = useRef(null);
   const [onScreen, setOnScreen] = useState(true);
   // stop drawing when the scene is scrolled out of view
@@ -32,7 +55,7 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, su
     if (lastSkyline.current === skyline) return undefined;
     setPrevSkyline(lastSkyline.current);
     lastSkyline.current = skyline;
-    const id = setTimeout(() => setPrevSkyline(null), 1000);
+    const id = setTimeout(() => setPrevSkyline(null), 350);
     return () => clearTimeout(id);
   }, [skyline]);
   const backRef = useRef(null);
@@ -71,8 +94,9 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, su
       <div className="window-view">
         <div className="sky-gradient" />
         <canvas ref={backRef} className="sky-canvas" />
-        {prevSkyline && prevSkyline !== skyline && <Skyline key={`old-${prevSkyline}`} type={prevSkyline} leaving />}
-        <Skyline key={skyline} type={skyline} />
+        {prevSkyline && prevSkyline !== skyline && <Skyline key={`old-${prevSkyline}`} type={prevSkyline} holiday={holidayLights} leaving />}
+        <Skyline key={skyline} type={skyline} holiday={holidayLights} />
+        <SkyTraffic isDay={isDay} kind={kind} />
         {holiday && (
           <svg className="sky-decor" viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
             <SkyDecor holiday={holiday} isDay={isDay} />
@@ -125,7 +149,6 @@ export default function Scene({ kind, isDay, golden = false, localMin = null, su
 
         {/* frame */}
         <rect className="frame-line" x="143" y="53" width="514" height="344" rx="3" fill="none" strokeWidth="14" />
-        <rect className="frame" x="396" y="60" width="8" height="330" />
         <rect className="sill" x="124" y="392" width="552" height="14" rx="3" />
 
         {/* plant on sill */}

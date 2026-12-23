@@ -96,6 +96,60 @@ const Tree = ({ x, r, base = G, cls = 'near' }) => (
   </g>
 );
 
+
+// Landmark lighting, shown at night (opacity follows --lit). Colours change
+// for holidays the way the real towers do.
+const TOWER_COLORS = {
+  christmas: ['#ff3b3b', '#3bd16f', '#ff3b3b'],
+  newyear: ['#ffd56b', '#ffffff', '#ffd56b'],
+  july4: ['#ff4040', '#ffffff', '#4a7dff'],
+  halloween: ['#ff8a1f', '#a855f7', '#ff8a1f'],
+  thanksgiving: ['#ff8a1f', '#ffc94a', '#c2410c'],
+  diwali: ['#ff9a2e', '#ffd56b', '#ff9a2e'],
+  independence: ['#ff9933', '#ffffff', '#21a038'],
+  default: ['#fff4d6', '#ffffff', '#fff4d6'],
+};
+
+// red aviation light on top of tall structures
+const Beacon = ({ x, y, delay = 0 }) => <circle className="beacon" cx={x} cy={y} r="1.6" style={{ animationDelay: `${delay}s` }} />;
+
+// moving lights along a road or deck (SMIL, so it needs no CSS)
+function Cars({ d, n = 4, dur = 14, color = '#fff1c4', reverse = false }) {
+  return (
+    <g className="cars">
+      {Array.from({ length: n }, (_, i) => (
+        <circle key={i} r="1.1" fill={color}>
+          <animateMotion dur={`${dur}s`} begin={`${(-dur * i) / n}s`} repeatCount="indefinite" path={d} keyPoints={reverse ? '1;0' : '0;1'} keyTimes="0;1" calcMode="linear" />
+        </circle>
+      ))}
+    </g>
+  );
+}
+
+function Boat({ y, dur = 70, delay = 0, ferry = false }) {
+  return (
+    <g className="boat" style={{ animationDuration: `${dur}s`, animationDelay: `${-delay}s` }}>
+      {ferry ? (
+        <g transform={`translate(0 ${y})`}>
+          <path className="boat-hull" d="M0 0 H34 L30 5 H4Z" />
+          <rect className="boat-hull" x="6" y="-5" width="22" height="5" />
+          <rect className="boat-cabin" x="10" y="-9" width="14" height="4" />
+          <g className="lit">
+            {[8, 13, 18, 23].map((x) => <rect key={x} x={x} y="-4" width="2.5" height="2" />)}
+          </g>
+        </g>
+      ) : (
+        <g transform={`translate(0 ${y})`}>
+          <path className="boat-hull" d="M0 0 H18 L15 4 H3Z" />
+          <path className="boat-sail" d="M9 -1 V-20 L18 -2Z" />
+          <path className="boat-sail" d="M8 -1 V-15 L2 -2Z" />
+          <circle className="lit-dot" cx="9" cy="-20" r="0.9" />
+        </g>
+      )}
+    </g>
+  );
+}
+
 /* ---------- Seattle: Space Needle, Mt Rainier, downtown, Elliott Bay ---------- */
 function Seattle() {
   const downtown = useMemo(() => towers(31, { x0: 150, x1: 330, minH: 50, maxH: 120, minW: 14, maxW: 26 }), []);
@@ -123,7 +177,20 @@ function Seattle() {
           <rect key={x} x={x} y="143" width="4" height="3" />
         ))}
       </g>
+      {/* night: the halo under the saucer, the crown of Columbia Center, beacons */}
+      <g className="glow">
+        <path d="M70 150.5 H114" stroke="var(--c1)" strokeWidth="2.4" />
+        <path d="M76 130 H108" stroke="var(--c2)" strokeWidth="1.4" />
+        <path d="M89 205 L88 152 M95 205 L96 152" stroke="var(--c1)" strokeWidth="0.8" opacity="0.6" />
+        <rect x="244" y="108" width="12" height="12" fill="var(--c3)" opacity="0.8" />
+      </g>
+      <g className="glow-halo">
+        <ellipse cx="92" cy="146" rx="42" ry="12" fill="var(--c1)" />
+      </g>
+      <Beacon x={92} y={88} />
+      <Beacon x={250} y={107} delay={0.7} />
       <Water y={292} />
+      <Boat y={310} dur={90} ferry />
     </>
   );
 }
@@ -160,8 +227,27 @@ function NewYork() {
         <rect x="391" y="56" width="2" height="48" />
       </g>
       <Lights x={380} y={120} w={24} h={168} seed={9} />
+      {/* night: the Empire State's coloured crown, Chrysler's lit arches, One WTC's spire */}
+      <g className="glow-halo">
+        <ellipse cx="145" cy="138" rx="22" ry="38" fill="var(--c1)" />
+        <ellipse cx="392" cy="80" rx="6" ry="28" fill="#ffffff" />
+      </g>
+      <g className="glow">
+        <rect x="136" y="137" width="18" height="31" fill="var(--c1)" />
+        <rect x="128" y="168" width="34" height="6" fill="var(--c1)" opacity="0.55" />
+        <rect x="141" y="119" width="8" height="17" fill="var(--c2)" />
+        <path d="M143 118 L145 100 L147 118Z" fill="var(--c3)" />
+        <rect x="144.3" y="76" width="1.4" height="24" fill="#ffffff" opacity="0.7" />
+        <path d="M229 170 Q241 128 253 170Z" fill="#fff6dc" opacity="0.35" />
+        <path d="M239 132 L241 92 L243 132Z" fill="#ffffff" opacity="0.8" />
+        <rect x="391" y="56" width="2" height="48" fill="#ffffff" />
+        <rect x="384" y="104" width="16" height="3" fill="#dbe8ff" opacity="0.8" />
+      </g>
+      <Beacon x={145} y={70} />
+      <Beacon x={392} y={55} delay={0.5} />
       <Towers list={near} className="near" />
       <Water y={300} shimmer={8} />
+      <Boat y={316} dur={80} delay={30} />
     </>
   );
 }
@@ -169,7 +255,8 @@ function NewYork() {
 /* ---------- Pune: Shaniwar Wada gate, Parvati hill temple, Sinhagad ----------
    The monitor covers roughly x 114..386 below y 238, so the landmarks sit
    to the left (Shaniwar Wada), right (Parvati) and up top (Sinhagad). */
-function Pune() {
+function Pune({ uid, holiday }) {
+  const tri = holiday === 'independence';
   const mid = useMemo(() => towers(17, { x0: 110, x1: 390, minH: 20, maxH: 55, minW: 16, maxW: 30, density: 0.3 }), []);
   return (
     <>
@@ -199,6 +286,23 @@ function Pune() {
         <rect x="38" y="196" width="4" height="6" />
         <rect x="54" y="196" width="4" height="6" />
         <rect x="70" y="196" width="4" height="6" />
+      </g>
+      {/* night: Shaniwar Wada floodlit from below (tricolour on national days), Parvati outlined in lights */}
+      <defs>
+        <linearGradient id={`flood-${uid}`} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor={tri ? '#21a038' : '#ffb347'} stopOpacity="0.55" />
+          <stop offset="0.5" stopColor={tri ? '#ffffff' : '#ffcf7a'} stopOpacity="0.3" />
+          <stop offset="1" stopColor={tri ? '#ff9933' : '#ffcf7a'} stopOpacity={tri ? 0.45 : 0.08} />
+        </linearGradient>
+      </defs>
+      <g className="glow" fill={`url(#flood-${uid})`}>
+        <path fillRule="evenodd" d="M30 292 V182 H82 V292Z M44 292 V236 Q56 212 68 236 V292Z" />
+        <path d="M0 292 V214 Q12 200 24 214 V292Z M88 292 V214 Q100 200 112 214 V292Z" />
+      </g>
+      <g className="glow">
+        {[[424, 176], [430, 170], [436, 160], [441, 152], [446, 160], [452, 170], [458, 176], [458, 185], [458, 194], [424, 185], [424, 194]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="#ffd56b" />
+        ))}
       </g>
       <Palm x={128} h={56} s={0.85} />
       <Palm x={492} h={58} s={0.8} />
@@ -232,13 +336,23 @@ function Clemson() {
         <rect x="234" y="96" width="2" height="18" />
         <path d="M236 96 L246 99 L236 102Z" className="orange" />
       </g>
+      {/* night: Tillman Hall's tower glows orange */}
+      <g className="glow-halo">
+        <ellipse cx="235" cy="150" rx="30" ry="52" fill="#f56600" />
+      </g>
+      <g className="glow">
+        <path d="M216 160 L235 112 L254 160Z" fill="#f56600" opacity="0.85" />
+        <rect x="220" y="160" width="30" height="76" fill="#f56600" opacity="0.45" />
+      </g>
       <circle className="clock" cx="235" cy="180" r="7" />
+      <Beacon x={235} y={96} />
       <Lights x={132} y={240} w={86} h={50} seed={3} step={8} />
       <Lights x={252} y={240} w={86} h={50} seed={8} step={8} />
       <Tree x={60} r={22} />
       <Tree x={100} r={15} />
       <Tree x={360} r={18} />
       <Water y={296} shimmer={9} />
+      <Boat y={318} dur={110} delay={20} />
     </>
   );
 }
@@ -263,6 +377,17 @@ function Greenville() {
         <path d="M265 178 L80 292 M265 178 L130 282 M265 178 L180 272 M265 178 L330 270 M265 178 L390 282 M265 178 L430 292" fill="none" strokeWidth="1.1" className="stroke" />
         <path d="M0 300 H500 V330 H0Z" />
       </g>
+      {/* night: Liberty Bridge's deck lights and lit mast */}
+      <g className="glow">
+        {Array.from({ length: 23 }, (_, i) => {
+          const t = (i + 1) / 24;
+          const x = (1 - t) * (1 - t) * 40 + 2 * (1 - t) * t * 250 + t * t * 460;
+          const y = (1 - t) * (1 - t) * 300 + 2 * (1 - t) * t * 250 + t * t * 300 - 3;
+          return <circle key={i} cx={x} cy={y} r="1.1" fill="#fff4d6" />;
+        })}
+        <path d="M233 290 L262 178" stroke="#dbe8ff" strokeWidth="1.2" />
+      </g>
+      <Beacon x={265} y={175} />
       <g className="falls">
         {[200, 214, 228, 290, 304].map((x, i) => (
           <rect key={x} x={x} y="303" width="3" height="27" style={{ animationDelay: `${i * 0.3}s` }} />
@@ -294,6 +419,15 @@ function Bay() {
       <Palm x={46} h={74} />
       <Palm x={140} h={60} s={0.85} />
       <Palm x={470} h={70} s={0.9} />
+      {/* night: Hoover Tower's lit carillon */}
+      <g className="glow-halo">
+        <ellipse cx="99" cy="126" rx="18" ry="22" fill="var(--c1)" />
+      </g>
+      <g className="glow">
+        <rect x="90" y="122" width="18" height="22" fill="var(--c1)" opacity="0.7" />
+        <path d="M88 124 Q99 100 110 124Z" fill="#ff6b4a" opacity="0.6" />
+      </g>
+      <Beacon x={99} y={94} />
       <Water y={292} shimmer={8} />
       {/* Dumbarton Bridge across the bay */}
       <g className="near">
@@ -302,17 +436,33 @@ function Bay() {
           <rect key={i} x={i * 25 + 4} y={i > 6 && i < 13 ? 298 : 306} width="2" height={i > 6 && i < 13 ? 24 : 16} />
         ))}
       </g>
+      <g className="glow">
+        {Array.from({ length: 25 }, (_, i) => {
+          const x = i * 21 + 2;
+          const y = x > 170 && x < 330 ? 304 - 16 * Math.sin((Math.PI * (x - 170)) / 160) : 304;
+          return <circle key={i} cx={x} cy={y - 1.5} r="0.9" fill="#ffe7a8" />;
+        })}
+      </g>
+      <Cars d="M-10 303 H170 Q250 287 330 303 H510" n={4} dur={16} />
+      <Cars d="M-10 305 H170 Q250 289 330 305 H510" n={3} dur={19} color="#ff6b6b" reverse />
     </>
   );
 }
 
 const VIEWS = { seattle: Seattle, nyc: NewYork, pune: Pune, clemson: Clemson, greenville: Greenville, bay: Bay };
 
-export default function Skyline({ type, leaving = false }) {
+export default function Skyline({ type, leaving = false, holiday = null }) {
   const View = VIEWS[type] || NewYork;
+  const [c1, c2, c3] = TOWER_COLORS[holiday] || TOWER_COLORS.default;
   return (
-    <svg className={`skyline${leaving ? ' leaving' : ''}`} viewBox="0 0 500 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <View />
+    <svg
+      className={`skyline${leaving ? ' leaving' : ''}`}
+      viewBox="0 0 500 330"
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+      style={{ '--c1': c1, '--c2': c2, '--c3': c3 }}
+    >
+      <View uid={`${type}${leaving ? '-old' : ''}`} holiday={holiday} />
     </svg>
   );
 }

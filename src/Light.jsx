@@ -1,12 +1,9 @@
 // Light coming through the window: beams and window-shaped patches on the
-// floor, with the mullion's shadow between them. The beam angle follows the
+// floor. The beam angle follows the
 // sun across the day; strength follows the weather. Room coordinates (800x600).
 
 const STRENGTH = { clear: 1, partly: 0.7, cloudy: 0.25, fog: 0.15, drizzle: 0.15, rain: 0.08, snow: 0.35, thunder: 0.05 };
-const PANES = [
-  [150, 396],
-  [404, 650],
-];
+const PANES = [[150, 650]];
 
 export default function Light({ kind, isDay, golden, localMin, sunrise, sunset }) {
   const moon = !isDay && (kind === 'clear' || kind === 'partly');

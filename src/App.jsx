@@ -42,15 +42,34 @@ function useWeather() {
 function useActiveJob() {
   const [active, setActive] = useState(jobs[0].id);
   useEffect(() => {
-    const els = document.querySelectorAll('[data-job]');
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.dataset.job));
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    // the current stop is the last one whose top has passed the reading line:
+    // just under mid-screen on desktop, just below the sticky scene on phones
+    const pick = () => {
+      frame = 0;
+      const els = document.querySelectorAll('[data-job]');
+      const vh = window.innerHeight;
+      const scene = document.querySelector('.stage-scene')?.getBoundingClientRect();
+      const stacked = scene && scene.width > window.innerWidth * 0.8;
+      const line = stacked ? scene.bottom + (vh - scene.bottom) * 0.3 : vh * 0.52;
+      let id = els[0]?.dataset.job;
+      els.forEach((el) => {
+        if (el.getBoundingClientRect().top < line) id = el.dataset.job;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) id = els[els.length - 1]?.dataset.job ?? id;
+      if (id) setActive(id);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(pick);
+    };
+    pick();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return active;
 }
@@ -204,6 +223,7 @@ export default function App() {
               sunset={live?.sunset ?? null}
               holiday={holiday}
               skyline={place.skyline}
+              holidayLights={holiday}
               screen={job.screen}
               animate={animate}
               label={`Illustration: someone coding at a desk, looking out of a window over ${place.name}`}
